@@ -23,5 +23,20 @@ assert s.count(cfg_empty) == 1, 'config placeholder not found'
 assert s.count("const B='__BUILD__'") == 1, 'build placeholder not found'
 s = s.replace(cfg_empty, f"  supabaseUrl:'{SUPABASE_URL}',\n  supabaseAnonKey:'{SUPABASE_PUBLISHABLE_KEY}'")
 s = s.replace("const B='__BUILD__'", f"const B='{int(time.time())}'")
-OUT.write_text(s, encoding='utf-8')
+BASE = 'https://spearodiary.github.io'
+def og(title, desc, img, url):
+    return ('<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
+            '<meta property="og:image" content="%s"><meta property="og:url" content="%s"><meta property="og:type" content="website">'
+            '<meta name="twitter:card" content="summary">' % (title, desc, BASE + img, BASE + url))
+assert s.count('<title>Spearo Diary</title>') == 1, 'title not found'
+main = s.replace('<title>Spearo Diary</title>', '<title>Spearo Diary</title>' + og('Spearo Diary', 'Diário de pesca submarina', '/icons/icon-512.png', '/'))
+OUT.write_text(main, encoding='utf-8')
 print('wrote', OUT)
+
+# /free/: the same app, opened in FREE (apnea) mode, with its own title and icon so shared links preview as Spearo FREE
+assert s.count('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">') == 1
+free = s.replace('<title>Spearo Diary</title>', '<title>Spearo FREE</title>' + og('Spearo FREE', 'Diário de apneia e treinos de mergulho livre', '/icons/free-512.png', '/free/'))
+free = free.replace('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">', '<link rel="apple-touch-icon" href="/icons/free-touch-icon.png">')
+(ROOT / 'free').mkdir(exist_ok=True)
+(ROOT / 'free' / 'index.html').write_text(free, encoding='utf-8')
+print('wrote', ROOT / 'free' / 'index.html')

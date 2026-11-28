@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(r.url);
   if(u.hostname.endsWith('supabase.co')||u.hostname.includes('open-meteo'))return;
   if(r.mode==='navigate'||(u.origin===location.origin&&u.pathname==='/')){
-    e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put('/',cp));return res}).catch(()=>caches.match('/')));return}
+    const k=/^\/free(\/|$)/.test(u.pathname)?'/free/':'/';e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(k,cp));return res}).catch(()=>caches.match(k).then(m=>m||caches.match('/')))));return}
   if(u.origin===location.origin||/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com|fonts\.(googleapis|gstatic)\.com/.test(u.hostname)){
     e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res})))}
 });
