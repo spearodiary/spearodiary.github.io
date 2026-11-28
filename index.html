@@ -6270,7 +6270,7 @@ function spark(pts){if(pts.length<2)return'';const xs=pts.map((p,i)=>i),ys=pts.m
 function pbs(){const r={};all().forEach(s=>blocksOf(s).forEach(b=>{const v=bestAtt(b.att);if(v==null)return;const k=dk(b);if(r[k]==null||v>r[k].v)r[k]={v,date:s.date}}));return r}
 function draw(){if(mode!=='apnea'){view0.innerHTML='<div class="ap-safe hu-safe"><span>'+esc(t('huSafe'))+'</span></div>';return}
   const a=all().slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.createdAt||y.ts||0)-(x.createdAt||x.ts||0)),P=pbs();
-  let h='<div class="ap-safe"><span>'+esc(t('apSafe'))+'</span></div><div class="ap-top"><div class="ap-tabs"><button type="button" data-v="diary" class="'+(view==='diary'?'on':'')+'">'+esc(t('apDiary'))+'</button><button type="button" data-v="rec" class="'+(view==='rec'?'on':'')+'">'+esc(t('apRec'))+'</button><button type="button" data-v="fr" class="'+(view==='fr'?'on':'')+'">'+esc(t('apFr'))+'</button></div>'+(editing?'':'<button type="button" class="ap-new">'+esc(t('apNew'))+'</button>')+'</div>';
+  let h='<div class="ap-safe"><span>'+esc(t('apSafe'))+'</span></div><div class="ap-top"><div class="ap-tabs"><button type="button" data-v="diary" class="'+(view==='diary'?'on':'')+'">'+esc(t('apDiary'))+'</button><button type="button" data-v="fr" class="'+(view==='fr'?'on':'')+'">'+esc(t('apFr'))+'</button><button type="button" data-v="rec" class="'+(view==='rec'?'on':'')+'">'+esc(t('apRec'))+'</button></div>'+(editing?'':'<button type="button" class="ap-new">'+esc(t('apNew'))+'</button>')+'</div>';
   if(editing)h+=formHtml();
   if(view==='diary'){
     const keys=KEYS().filter(k=>P[k]);if(keys.length)h+='<div class="ap-pb">'+keys.slice(0,4).map(k=>'<div><b>'+esc(fmtV(k,P[k].v))+'</b><small>'+esc(dOf(k)[1])+'</small></div>').join('')+'</div>';
@@ -6984,7 +6984,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1795893330';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1795894929';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
