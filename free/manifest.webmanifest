@@ -1,0 +1,16 @@
+{
+  "name": "Spearo FREE",
+  "short_name": "Spearo FREE",
+  "description": "Diário de apneia e treinos de mergulho livre.",
+  "lang": "pt",
+  "id": "/free/",
+  "start_url": "/free/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0D0F0C",
+  "theme_color": "#0D0F0C",
+  "icons": [
+    {"src": "/icons/free-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/free-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

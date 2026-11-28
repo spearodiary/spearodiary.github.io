@@ -37,6 +37,9 @@ print('wrote', OUT)
 assert s.count('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">') == 1
 free = s.replace('<title>Spearo Diary</title>', '<title>Spearo FREE</title>' + og('Spearo FREE', 'Diário de apneia e treinos de mergulho livre', '/icons/free-512.png', '/free/'))
 free = free.replace('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">', '<link rel="apple-touch-icon" href="/icons/free-touch-icon.png">')
+assert free.count('<link rel="manifest" href="/manifest.webmanifest">') == 1
+free = free.replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/free/manifest.webmanifest">')
+free = free.replace('<meta name="apple-mobile-web-app-title" content="Spearo Diary">', '<meta name="apple-mobile-web-app-title" content="Spearo FREE">')
 (ROOT / 'free').mkdir(exist_ok=True)
 (ROOT / 'free' / 'index.html').write_text(free, encoding='utf-8')
 print('wrote', ROOT / 'free' / 'index.html')
