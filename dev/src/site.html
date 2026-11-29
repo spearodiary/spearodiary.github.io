@@ -6449,10 +6449,10 @@ function apShPaint(){const s=apShS;if(!s)return;const O=apSO(),cv=$('apShCv'),W=
   const logo=cy=>{x.textAlign='left';x.font='700 54px '+D;const a=x.measureText('Spearo ').width,b=x.measureText('FREE').width,x0=(W-a-b)/2;x.fillStyle=C.ink;x.fillText('Spearo',x0,cy);x.fillStyle=C.lime;x.fillText('FREE',x0+a,cy);x.textAlign='center'};
   /* each template reports its height first, is centred in the free area, then moved/scaled by the viewer */
   let tpl=apShTpl;if(tpl==='prog'&&!apProgKeys(s).length)tpl='res';
-  const body=tpl==='prog'?apShProg:tpl==='gr'?apShGr:apShRes,hgt=body(null,s,W,H,O,C,B,st),LG=110,area0=fh?50:0,area1=fh?fy-fh-20:H,cy0=area0+Math.max(0,(area1-area0-hgt-LG)/2);
+  const body=tpl==='prog'?apShProg:tpl==='gr'?apShGr:apShRes,hgt=body(null,s,W,H,O,C,B,st),LG=110,area0=0,area1=H,cy0=area0+Math.max(0,(area1-area0-hgt-LG)/2);
   const T=tpl==='gr'?{dx:0,dy:0,k:1}:apTf(),mid=cy0+(hgt+LG)/2;x.save();x.translate(W/2+T.dx,mid+T.dy);x.scale(T.k,T.k);x.translate(-W/2,-mid);
   logo(cy0+40);body(x,s,W,H,O,C,B,st,cy0+LG);x.restore();{const hw=(W-160)/2*T.k,hh=(hgt+LG)/2*T.k,cx=W/2+T.dx,cy=mid+T.dy;apShBox={x0:cx-hw,x1:cx+hw,y0:cy-hh-20,y1:cy+hh+20}}
-  x.textAlign='center';let y=fy-fh+40;if(foot){x.font='600 38px '+B;x.fillStyle=C.ink;x.fillText(scFit(x,foot,W-160),W/2,y);y+=52}if(co.length){x.font='500 32px '+B;x.fillStyle=C.mut;x.fillText(scFit(x,t('apCoach')+': '+co.join(', '),W-160),W/2,y)}
+  x.textAlign='center';let y=H-(st?150:80)-(foot&&co.length?52:0);if(foot){x.font='600 38px '+B;x.fillStyle=C.ink;x.fillText(scFit(x,foot,W-160),W/2,y);y+=52}if(co.length){x.font='500 32px '+B;x.fillStyle=C.mut;x.fillText(scFit(x,t('apCoach')+': '+co.join(', '),W-160),W/2,y)}
   x.textAlign='left'}
 /* Resultado: best of each discipline, heart rate under it */
 function apShRes(x,s,W,H,O,C,B,st,y){const bl=apShKeys(s).map(b=>{const v=bestAtt(b.att),a=(b.att||[]).find(q=>q.v!=null&&q.v===v)||{};return{d:dk(b),v,hr:O.hr&&(a.h0!=null||a.hm!=null)?'♥ '+(a.h0!=null?a.h0:'')+(a.h0!=null&&a.hm!=null?' → ':'')+(a.hm!=null?a.hm:'')+(dropOf(a)!=null?'   −'+dropOf(a)+'%':''):''}}).slice(0,3);
