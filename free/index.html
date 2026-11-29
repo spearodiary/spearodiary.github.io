@@ -6289,9 +6289,7 @@ function draw(){if(mode==='apnea'&&DESK()&&view!=='diary')view='diary';if(mode!=
     const keys=KEYS().filter(k=>P[k]);if(keys.length)h+='<div class="ap-pb">'+keys.slice(0,4).map(k=>'<div><b>'+esc(fmtV(k,P[k].v))+'</b><small>'+esc(dOf(k)[1])+'</small></div>').join('')+'</div>';
     h+=a.length?a.map(s=>{const bl=blocksOf(s),many=true,tags=[...new Set(bl.map(b=>dOf(dk(b))[1]))];
       return '<article class="ap-card" data-id="'+esc(s.id)+'"><h3>'+esc(s.place||tags.join(' + '))+'<span class="ap-tags">'+'<button type="button" class="ap-shb" data-sh="'+esc(s.id)+'" aria-label="'+esc(t('share'))+'" title="'+esc(t('share'))+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"/></svg></button></span></h3><div class="ap-meta">'+esc(fmtDate(s.date))+(coachesOf(s).length?' · '+esc(t('apCoach').toLowerCase())+' <span class="ap-coname">'+esc(coachesOf(s).join(', '))+'</span>':'')+'</div>'
-        +(()=>{const F=feelOK(s.feel)?'<div class="ap-feelc" title="'+esc(t('apFeel'))+'">'+esc(t('apFeelS'))+' '+feelBars(s.feel)+' <span>'+esc(t('apFeelV')[s.feel])+'</span></div>':'';let li=-1;bl.forEach((b,i)=>{if(!b.ex&&(b.att||[]).some(x=>x.v!=null||x.tm!=null))li=i});const H=bl.map((b,bi)=>{if(b.ex)return exLine(b);const v=bestAtt(b.att),pb=P[dk(b)]&&v!=null&&v===P[dk(b)].v;const vals=(b.att||[]).filter(x=>x.v!=null||x.tm!=null);if(!vals.length)return'';
-          return '<div class="ap-att">'+(many?'<span class="ap-bl">'+esc(dOf(dk(b))[1])+'</span>':'')+vals.map(x=>(x.v==null?'':v!=null&&x.v===v?'<b>'+esc(fmtV(b.disc,x.v))+'</b>':esc(fmtV(b.disc,x.v)))+(x.tm!=null?(x.v==null?'':' ')+'<span class="ap-tmv">'+esc(fmtTD(x.tm))+'</span>':'')+(x.h0!=null||x.hm!=null?' <span class="ap-hrv">♥'+(x.h0!=null?x.h0:'')+(x.h0!=null&&x.hm!=null?'→':'')+(x.hm!=null?x.hm:'')+(dropOf(x)!=null?' <span class="ap-drp">−'+dropOf(x)+'%</span>':'')+'</span>':'')).join(' · ')+(pb?' <span class="ap-tag ap-pbt">'+esc(t('apPb'))+'</span>':'')+'</div>'}).join('');return H+F})()
-        +(s.notes?'<div class="ap-note">'+esc(s.notes)+'</div>':'')+'</article>'}).join(''):'<div class="ap-empty">'+esc(t('apEmpty'))+'</div>'}
+        +sessBody(s,P)+'</article>'}).join(''):'<div class="ap-empty">'+esc(t('apEmpty'))+'</div>'}
   else if(view==='fr'){h+=frHtml()}
   else if(view==='gr'){h+=grHtml()}
   else{h+=recHtml(a,P)}
@@ -6301,6 +6299,10 @@ function draw(){if(mode==='apnea'&&DESK()&&view!=='diary')view='diary';if(mode!=
   view0.innerHTML=h;view0.classList.toggle('ap-isfr',view==='fr');document.documentElement.classList.toggle('ap-fr',view==='fr'&&mode==='apnea');
   if(editing){const f=view0.querySelector('.ap-form');if(f)wire(f)}
   if((view==='fr'||(DESK()&&apOpen.fr))&&!editing)frLoad()}
+/* attempts, exercises, feeling and notes of one session (own cards and friends' cards) */
+function sessBody(s,P){const bl=blocksOf(s),many=true;P=P||{};return (()=>{const F=feelOK(s.feel)?'<div class="ap-feelc" title="'+esc(t('apFeel'))+'">'+esc(t('apFeelS'))+' '+feelBars(s.feel)+' <span>'+esc(t('apFeelV')[s.feel])+'</span></div>':'';let li=-1;bl.forEach((b,i)=>{if(!b.ex&&(b.att||[]).some(x=>x.v!=null||x.tm!=null))li=i});const H=bl.map((b,bi)=>{if(b.ex)return exLine(b);const v=bestAtt(b.att),pb=P[dk(b)]&&v!=null&&v===P[dk(b)].v;const vals=(b.att||[]).filter(x=>x.v!=null||x.tm!=null);if(!vals.length)return'';
+          return '<div class="ap-att">'+(many?'<span class="ap-bl">'+esc(dOf(dk(b))[1])+'</span>':'')+vals.map(x=>(x.v==null?'':v!=null&&x.v===v?'<b>'+esc(fmtV(b.disc,x.v))+'</b>':esc(fmtV(b.disc,x.v)))+(x.tm!=null?(x.v==null?'':' ')+'<span class="ap-tmv">'+esc(fmtTD(x.tm))+'</span>':'')+(x.h0!=null||x.hm!=null?' <span class="ap-hrv">♥'+(x.h0!=null?x.h0:'')+(x.h0!=null&&x.hm!=null?'→':'')+(x.hm!=null?x.hm:'')+(dropOf(x)!=null?' <span class="ap-drp">−'+dropOf(x)+'%</span>':'')+'</span>':'')).join(' · ')+(pb?' <span class="ap-tag ap-pbt">'+esc(t('apPb'))+'</span>':'')+'</div>'}).join('');return H+F})()
+        +(s.notes?'<div class="ap-note">'+esc(s.notes)+'</div>':'')}
 const exLine=b=>'<div class="ap-att ap-exr"><span class="ap-bl">'+esc(dOf(dk(b))[1])+'</span><span class="ap-exn">'+esc((t('apExT')||{})[b.ex]||t('apEx'))+'</span>'+[b.reps?b.reps+' ×':'',b.best!=null?esc(t('apExBestS'))+' '+esc(fmtTD(b.best)):''].filter(Boolean).map(x=>' · '+x).join('')+(b.desc?'<div class="ap-exd">'+esc(b.desc)+'</div>':'')+'</div>';
 /* ---------- Gráficos: charts from your own sessions (pick a session, then trends over all) ---------- */
 let grDay='';
@@ -6358,9 +6360,9 @@ function frHtml(){if(typeof shMe==='undefined'||!shMe||typeof sb==='undefined'||
     +'<div class="ap-frl">'+(FR.rows==null?'<p class="ap-hint">…</p>':FR.rows.length?FR.rows.map(frCard).join(''):'<div class="ap-empty">'+esc(t('apFrNone'))+'</div>')+'</div>'
     +'<p class="ap-hint">'+esc(t('apFrShare'))+'</p>'}
 function frCard(r){const d=r.data||{},p=(SO.cards.get(r.user_id))||{},bl=d.blocks||[],tags=[...new Set(bl.map(b=>dOf(dk(b))[1]))];
-  return '<article class="ap-card ap-frc"><div class="ap-frh">'+(typeof soAv==='function'?soAv(r.user_id,p):'')+'<div><b>'+esc(r.user_id===shMe?t('soYou'):soName(r.user_id,p))+'</b><div class="ap-meta">'+esc(d.date?fmtDate(d.date):'')+(d.place?' · '+esc(d.place):'')+'</div></div></div>'
-    +bl.map(b=>{const vals=(b.att||[]).map(a=>a.v).filter(v=>v!=null);if(!vals.length)return'';const m=Math.max(...vals);return '<div class="ap-att">'+(true?'<span class="ap-bl">'+esc(dOf(dk(b))[1])+'</span>':'')+vals.map(v=>v===m?'<b>'+esc(fmtV(b.disc,v))+'</b>':esc(fmtV(b.disc,v))).join(' · ')+'</div>'}).join('')
-    +((d.coaches||[]).length?'<div class="ap-meta">'+esc(t('apCoach').toLowerCase())+' '+esc(d.coaches.join(', '))+'</div>':'')+'</article>'}
+  return '<article class="ap-card ap-frc"><div class="ap-frh">'+(typeof soAv==='function'?soAv(r.user_id,p):'')+'<div><b>'+esc(r.user_id===shMe?t('soYou'):soName(r.user_id,p))+'</b><div class="ap-meta">'+esc(d.date?fmtDate(d.date):'')+(d.place?' · '+esc(d.place):'')+((d.coaches||[]).length?' · '+esc(t('apCoach').toLowerCase())+' <span class="ap-coname">'+esc(d.coaches.join(', '))+'</span>':'')+'</div></div></div>'
+    +sessBody(d,{})
+    +'</article>'}
 async function frLoad(force){if(FR.busy||!shMe||!sb)return;if(!force&&FR.rows&&Date.now()-FR.at<60000)return;FR.busy=true;
   try{if(SO.social&&!SO.fol.length)await soLoadFollows().catch(()=>{});const ids=[...new Set(soFollowing())].filter(i=>i!==shMe);if(!ids.length){FR.rows=[];FR.at=Date.now();FR.busy=false;if(mode==='apnea'&&(view==='fr'||(DESK()&&apOpen.fr))&&!editing){const l=view0.querySelector('.ap-frl');if(l)l.innerHTML='<div class="ap-empty">'+esc(t('apFrNone'))+'</div>'}return}
     const{data,error}=await sb.from('shared_catches').select('user_id,entry_id,data,updated_at').in('user_id',ids).eq('data->>kind','apnea').order('updated_at',{ascending:false}).limit(60);
@@ -6422,8 +6424,9 @@ try{const o0=shSoon;shSoon=function(){o0.apply(this,arguments);apShareSoon()}}ca
 async function apShareSync(){try{if(!shMe||!sb||!shProf)return;const on=apShOn();
   const{data:have,error}=await sb.from('shared_catches').select('entry_id,data').eq('user_id',shMe).eq('data->>kind','apnea');if(error)return;
   const H=new Map((have||[]).map(r=>[r.entry_id,r.data])),want=new Map();
-  if(on)apDocs.forEach(s=>{if(s.noShare)return;const bl=blocksOf(s).map(b=>({disc:b.disc,...(b.fin?{fin:b.fin}:{}),att:(b.att||[]).filter(a=>a.v!=null).map(a=>({v:a.v}))})).filter(b=>b.att.length);if(!bl.length)return;
-    want.set(s.id,{kind:'apnea',date:s.date||'',place:s.place||'',coaches:coachesOf(s),blocks:bl})});
+  if(on)apDocs.forEach(s=>{if(s.noShare)return;const pick=(o,ks)=>{const r={};ks.forEach(k=>{if(o[k]!=null&&o[k]!=='')r[k]=o[k]});return r};
+    const bl=blocksOf(s).map(b=>b.ex?{disc:b.disc,...pick(b,['fin','ex','reps','best','desc']),att:[]}:({disc:b.disc,...(b.fin?{fin:b.fin}:{}),att:(b.att||[]).filter(a=>a.v!=null||a.tm!=null).map(a=>pick(a,['v','tm','r','h0','hm']))})).filter(b=>b.ex||b.att.length);if(!bl.some(b=>!b.ex))return;
+    want.set(s.id,{kind:'apnea',date:s.date||'',place:s.place||'',coaches:coachesOf(s),blocks:bl,...(feelOK(s.feel)?{feel:s.feel}:{}),...(s.notes?{notes:s.notes}:{})})});
   for(const k of H.keys())if(!want.has(k))await sb.from('shared_catches').delete().eq('user_id',shMe).eq('entry_id',k);
   for(const [id,p] of want){if(JSON.stringify(H.get(id))===JSON.stringify(p))continue;await sb.from('shared_catches').upsert({user_id:shMe,entry_id:id,data:p,updated_at:new Date().toISOString()},{onConflict:'user_id,entry_id'})}}catch(e){console.warn('apnea share',e)}}
 /* ---------- share a session as an image: plain, Strava-like ---------- */
@@ -7142,7 +7145,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1795939892';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1795940262';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
