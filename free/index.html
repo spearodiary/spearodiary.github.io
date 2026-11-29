@@ -6295,7 +6295,7 @@ function draw(){if(mode==='apnea'&&DESK()&&view!=='diary')view='diary';if(mode!=
   else{h+=recHtml(a,P)}
   if(DESK()){const ic=sel=>{const v=document.querySelector(sel);return v?v.outerHTML:''};
     h=h.replace('<!--trio-->','<div class="trio ap-trio" style="--n:4"><details class="tidecard" data-ap="st" style="grid-column:1;--k:0"'+(apOpen.st?' open':'')+'><summary>'+ic('#stCard>summary>svg')+'<span>'+esc(t('apAnal'))+'</span></summary><div class="ap-stbox">'+recHtml(a,P)+'</div></details>'
-      +'<details class="tidecard" data-ap="gr" style="grid-column:2;--k:1"'+(apOpen.gr?' open':'')+'><summary>'+ic('#gCard>summary>svg')+'<span>'+esc(t('apGr'))+'</span></summary><div class="ap-grbox">'+grHtml()+'</div></details>'+'<details class="tidecard" data-ap="fr" style="grid-column:3;--k:2"'+(apOpen.fr?' open':'')+'><summary>'+ic('.so-card>summary>svg')+'<span>'+esc(t('apFr'))+'</span></summary><div class="ap-frbox">'+frHtml()+'</div></details>'+(editing?'':'<button type="button" class="ap-new ap-new-d">'+esc(t('apNew'))+'</button>')+'</div>')}
+      +'<details class="tidecard" data-ap="gr" style="grid-column:2;--k:1"'+(apOpen.gr?' open':'')+'><summary>'+ic('#gCard>summary>svg')+'<span>'+esc(t('gTitle')||t('apGr'))+'</span></summary><div class="ap-grbox">'+grHtml()+'</div></details>'+'<details class="tidecard" data-ap="fr" style="grid-column:3;--k:2"'+(apOpen.fr?' open':'')+'><summary>'+ic('.so-card>summary>svg')+'<span>'+esc(t('apFr'))+'</span></summary><div class="ap-frbox">'+frHtml()+'</div></details>'+(editing?'':'<button type="button" class="ap-new ap-new-d">'+esc(t('apNew'))+'</button>')+'</div>')}
   view0.innerHTML=h;try{apTrioLay()}catch(_){}view0.classList.toggle('ap-isfr',view==='fr');document.documentElement.classList.toggle('ap-fr',view==='fr'&&mode==='apnea');
   if(editing){const f=view0.querySelector('.ap-form');if(f)wire(f)}
   if((view==='fr'||(DESK()&&apOpen.fr))&&!editing)frLoad()}
@@ -6375,6 +6375,10 @@ let frT=0;async function frFind(q){const el=view0.querySelector('.ap-frres');if(
 view0.addEventListener('input',e=>{if(e.target.classList.contains('ap-frq')){FR.q=e.target.value;clearTimeout(frT);const q=e.target.value.trim();frT=setTimeout(()=>frFind(q),300)}});
 /* desktop row: each title as wide as it needs, the same gap between them, the open one stays in place */
 function apTrioLay(){const tr=view0.querySelector('.ap-trio');if(!tr)return;const ds=[...tr.querySelectorAll(':scope>details')];tr.style.gridTemplateColumns=ds.map(()=>'max-content').join(' ')+' 1fr';const w=ds.map(d=>{const sm=d.querySelector('summary'),o=d.open;const ps=sm.style.cssText;sm.style.cssText+=';position:static!important;width:max-content!important;overflow:visible!important';const v=Math.ceil(sm.getBoundingClientRect().width)+8;sm.style.cssText=ps;return v});const g=36;
+  /* desktop: same 3 equal columns as the caça row (gap 14px), so the labels sit exactly where theirs do */
+  const bt=tr.querySelector(':scope>.ap-new-d'),W=tr.clientWidth,g2=14,cw=(W-2*g2)/3,bw=bt?Math.ceil(bt.getBoundingClientRect().width):0;
+  if(ds.length===3&&W>=700&&w.every(x=>x<=cw)&&w[2]-8+bw+12<=cw){tr.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';tr.style.setProperty('column-gap',g2+'px','important');ds.forEach((d,i)=>{d.style.marginLeft=i===2?'-3px':'';d.style.setProperty('--cx',(i*(cw+g2)+2)+'px');d.style.setProperty('--cw',w[i]+'px')});return}
+  tr.style.removeProperty('column-gap');ds.forEach(d=>d.style.marginLeft='');
   tr.style.gridTemplateColumns=w.map(x=>x+'px').join(' ')+' 1fr';ds.forEach((d,i)=>{d.style.setProperty('--cx',w.slice(0,i).reduce((a,b)=>a+b+g,0)+'px');d.style.setProperty('--cw',w[i]+'px')})}
 view0.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.ap)return;apOpen[d.dataset.ap]=d.open;if(d.open)view0.querySelectorAll('.ap-trio>details[open]').forEach(o=>{if(o!==d){o.open=false;apOpen[o.dataset.ap]=false}});apTrioLay();if(d.dataset.ap==='fr'&&d.open)frLoad()},true);
 try{matchMedia('(min-width:761px)').addEventListener('change',()=>{if(mode==='apnea'&&!editing)draw()})}catch(_){}
@@ -7150,7 +7154,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1795945482';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1795969081';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
