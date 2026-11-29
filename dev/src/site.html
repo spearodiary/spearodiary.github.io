@@ -6389,7 +6389,7 @@ async function apShareSync(){try{if(!shMe||!sb||!shProf)return;const on=apShOn()
   for(const [id,p] of want){if(JSON.stringify(H.get(id))===JSON.stringify(p))continue;await sb.from('shared_catches').upsert({user_id:shMe,entry_id:id,data:p,updated_at:new Date().toISOString()},{onConflict:'user_id,entry_id'})}}catch(e){console.warn('apnea share',e)}}
 /* ---------- share a session as an image: plain, Strava-like ---------- */
 let apShS=null,apShFmt='story';
-const apSO=()=>{try{const o=JSON.parse(localStorage.getItem('sn-ap-shopt')||'{}');return{co:o.co!==false,att:o.att!==false}}catch(_){return{co:true,att:true}}};
+const apSO=()=>{try{const o=JSON.parse(localStorage.getItem('sn-ap-shopt')||'{}');return{co:o.co===true,att:o.att===true}}catch(_){return{co:false,att:false}}};
 function apShPaint(){const s=apShS;const O=apSO();if(!s)return;const cv=$('apShCv'),W=1080,H=apShFmt==='story'?1920:1350;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext('2d');
   const D='Unbounded,"Arial Black",sans-serif',B='"Golos Text",system-ui,sans-serif',LIME='#8DCB2F',INK='#F2F6EE',MUT='#A9B3A2';
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141A11');g.addColorStop(1,'#070806');x.fillStyle=g;x.fillRect(0,0,W,H);

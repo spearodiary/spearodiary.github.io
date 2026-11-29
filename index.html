@@ -6389,7 +6389,7 @@ async function apShareSync(){try{if(!shMe||!sb||!shProf)return;const on=apShOn()
   for(const [id,p] of want){if(JSON.stringify(H.get(id))===JSON.stringify(p))continue;await sb.from('shared_catches').upsert({user_id:shMe,entry_id:id,data:p,updated_at:new Date().toISOString()},{onConflict:'user_id,entry_id'})}}catch(e){console.warn('apnea share',e)}}
 /* ---------- share a session as an image: plain, Strava-like ---------- */
 let apShS=null,apShFmt='story';
-const apSO=()=>{try{const o=JSON.parse(localStorage.getItem('sn-ap-shopt')||'{}');return{co:o.co!==false,att:o.att!==false}}catch(_){return{co:true,att:true}}};
+const apSO=()=>{try{const o=JSON.parse(localStorage.getItem('sn-ap-shopt')||'{}');return{co:o.co===true,att:o.att===true}}catch(_){return{co:false,att:false}}};
 function apShPaint(){const s=apShS;const O=apSO();if(!s)return;const cv=$('apShCv'),W=1080,H=apShFmt==='story'?1920:1350;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const x=cv.getContext('2d');
   const D='Unbounded,"Arial Black",sans-serif',B='"Golos Text",system-ui,sans-serif',LIME='#8DCB2F',INK='#F2F6EE',MUT='#A9B3A2';
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141A11');g.addColorStop(1,'#070806');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -7043,7 +7043,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1795912889';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1795912942';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
