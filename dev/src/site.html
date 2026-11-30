@@ -5572,9 +5572,10 @@ if(T.fr)Object.assign(T.fr,{bnMt:'Mer',bnMtT:'Mer et météo',bnTools:'Outils',b
   const tx=k=>(T[lang]&&T[lang][k])||T.en[k];
   const ITEMS={ck:()=>[],sz:()=>[],lib:()=>[],rl:()=>[],mt:()=>[$('fcNow'),document.querySelector('.fcw'),$('fcCard')],st:()=>[$('stCard')],g:()=>[$('gCard')],feed:()=>[$('feedCard')],more:()=>[$('tagline'),document.querySelector('nav.tools')]};
   /* cada separador tem o seu painel; no telemóvel os blocos ficam lá (mover blocos grandes a cada toque era lento) */
+  let bnR0=null;try{bnR0=JSON.parse(sessionStorage.getItem('sn-bn-cur')||'null')}catch(_){}
   let homes=[],cur='home';const panes={};
   const feedRe=()=>{try{if(SO.social&&$('so_feed'))soFeed()}catch(_){}};
-  const act=t=>{cur=t;nav.querySelectorAll('[data-bn]').forEach(b=>{const on=b.dataset.bn===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')})};
+  const act=t=>{cur=t;try{sessionStorage.setItem('sn-bn-cur',JSON.stringify({t,at:Date.now()}))}catch(_){}nav.querySelectorAll('[data-bn]').forEach(b=>{const on=b.dataset.bn===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')})};
   const pane=t=>{if(panes[t])return panes[t];const p=document.createElement('div');p.className='bs-pane';p.dataset.p=t;if(t==='mt')p.id='bsMt';p.hidden=true;body.appendChild(p);
     ITEMS[t]().filter(Boolean).forEach(el=>{homes.push([el,el.parentNode,el.nextSibling,el.tagName==='DETAILS'?el.open:null]);p.appendChild(el);if(t!=='mt'&&el.tagName==='DETAILS'&&!el.open)el.open=true});
     if(t==='more'){const sc=p.querySelector('.tools-sc'),gb=$('gearBtn'),sp=p.querySelector('.tl-sep');if(gb&&sc&&sp){homes.push([gb,gb.parentNode,gb.nextSibling,null]);sc.insertBefore(gb,sp)}
@@ -5606,6 +5607,8 @@ if(T.fr)Object.assign(T.fr,{bnMt:'Mer',bnMtT:'Mer et météo',bnTools:'Outils',b
   {const S=$('settings');if(S){const sm=S.showModal,cl=S.close;S.showModal=function(){if(this.closest('#bsBody')){show('more');return}return sm.apply(this,arguments)};S.close=function(){if(this.closest('#bsBody'))return;return cl.apply(this,arguments)}}}
   try{const sS=soSettings;soSettings=function(){const S=$('settings');if(mq.matches&&S&&S.closest('#bsBody'))show('more');return sS.apply(this,arguments)}}catch(_){}
   if(mq.matches)pane('more');
+  /* the open tab survives a reload (iOS restarting the home-screen app, or a new version loading after unlock) */
+  {const r=bnR0;if(mq.matches&&r&&r.t&&r.t!=='home'&&Date.now()-r.at<30*60000){let n=0;const go=()=>{const b=nav.querySelector('[data-bn="'+r.t+'"]');if(b&&!b.hidden){if(cur!==r.t)open(r.t);return}if(++n<20)setTimeout(go,150)};setTimeout(go,150)}}
   $('bsBack').addEventListener('click',close);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden&&!openDlg())close()});
   /* no separador Mar a previsão fica sempre aberta */
