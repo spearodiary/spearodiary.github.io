@@ -6733,13 +6733,13 @@ function wire(f){let delArm=false,delT=0;
     if(e.target.closest('.ap-coa')){readForm(f);coachKeep(editing.coaches);draw();const i=view0.querySelector('[name="coach"]');if(i)i.focus();return}
   });
   f.addEventListener('click',e=>{const bl=e.target.closest('.ap-blk'),bi=bl?+bl.dataset.b:-1;const d=e.target.closest('[data-d]');
-    const ex=e.target.closest('[data-ex]');if(ex&&bi>=0){readForm(f);editing.blocks[bi].ex=ex.dataset.ex;draw();return}
+    const ex=e.target.closest('[data-ex]');if(ex&&bi>=0){readForm(f);{const B=editing.blocks[bi];B.ex=B.ex===ex.dataset.ex?'x':ex.dataset.ex}draw();return}
     if(d&&bi>=0){readForm(f);editing.blocks[bi].disc=d.dataset.d;if(!BIF.includes(d.dataset.d))delete editing.blocks[bi].fin;draw();return}
     const fn=e.target.closest('[data-fin]');if(fn&&bi>=0){readForm(f);const B=editing.blocks[bi];B.fin=B.fin===fn.dataset.fin?undefined:fn.dataset.fin;draw();return}
     if(e.target.closest('.ap-addt')&&bi>=0){readForm(f);editing.blocks[bi].att.push({});draw();const ins=view0.querySelectorAll('.ap-blk[data-b="'+bi+'"] .ap-tr [name="v"]');if(ins.length)ins[ins.length-1].focus();return}
     const rm=e.target.closest('.ap-rm');if(rm&&bi>=0){readForm(f);const i=[...bl.querySelectorAll('.ap-tr')].indexOf(rm.closest('.ap-tr'));editing.blocks[bi].att.splice(i,1);if(!editing.blocks[bi].att.length)editing.blocks[bi].att=[{}];draw();return}
     if(e.target.closest('.ap-rmb')&&bi>=0){readForm(f);editing.blocks.splice(bi,1);draw();return}
-    if(e.target.closest('.ap-addx')){readForm(f);const L=editing.blocks[editing.blocks.length-1];editing.blocks.push({disc:L.disc,...(L.fin&&BIF.includes(L.disc)?{fin:L.fin}:{}),ex:'co2',att:[]});draw();const bs=view0.querySelectorAll('.ap-blk');if(bs.length)bs[bs.length-1].scrollIntoView({block:'nearest',behavior:'smooth'});return}
+    if(e.target.closest('.ap-addx')){readForm(f);const L=editing.blocks[editing.blocks.length-1];editing.blocks.push({disc:L.disc,...(L.fin&&BIF.includes(L.disc)?{fin:L.fin}:{}),ex:'x',att:[]});draw();const bs=view0.querySelectorAll('.ap-blk');if(bs.length)bs[bs.length-1].scrollIntoView({block:'nearest',behavior:'smooth'});return}
     if(e.target.closest('.ap-addb')){readForm(f);const lastD=editing.blocks[editing.blocks.length-1].disc;editing.blocks.push({disc:lastD==='STA'?'DYN':'STA',att:[{}]});draw();const bs=view0.querySelectorAll('.ap-blk');if(bs.length)bs[bs.length-1].scrollIntoView({block:'nearest',behavior:'smooth'});return}
     if(e.target.closest('.ap-imp')){const fi=f.querySelector('.ap-impf');if(fi){fi.value='';fi.click()}return}
     if(e.target.closest('.ap-x')){editing=null;draw();scrollTo({top:0,behavior:'smooth'});return}
@@ -7315,7 +7315,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1796070247';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1796078522';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
