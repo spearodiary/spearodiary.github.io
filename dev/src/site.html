@@ -2950,7 +2950,7 @@ function sbStore(uid){
   const rows=new Map();let full=false,busy=null,again=false,offline=false;
   const CK='sd-cache-'+uid,OK='sd-outbox-'+uid;let outbox={e:{},h:[]};
   try{const o=JSON.parse(localStorage.getItem(OK)||'null');if(o&&o.e)outbox={e:o.e,h:o.h||[]}}catch(e){}
-  try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(Array.isArray(c))c.forEach(([id,r])=>rows.set(id,r))}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(Array.isArray(c))c.forEach(([id,r])=>rows.set(id,r))}catch(e){}if(rows.size)full=true;
   const saveCache=()=>{try{localStorage.setItem(CK,JSON.stringify([...rows]))}catch(e){}};
   const pend=()=>Object.keys(outbox.e).length+outbox.h.length;
   /* a normal save passes through the outbox in a split second; the note only shows when offline or when sending takes longer than 4 s, so the page doesn't jump */
