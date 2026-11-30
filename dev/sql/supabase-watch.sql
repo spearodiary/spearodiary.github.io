@@ -1,0 +1,122 @@
+-- Spearo FREE watch sync (Garmin Connect IQ app → Spearo FREE diary).
+-- Run once in Supabase → SQL Editor. Safe to run again.
+--
+-- How pairing works:
+--   1. the watch calls watch_pair_start(secret, name) and shows the 6-digit code it gets back;
+--   2. the signed-in user types that code on the site → watch_pair_claim(code);
+--   3. the watch polls watch_pair_poll(code, secret) and receives its own device token once;
+--   4. after each session the watch calls watch_push(token, sid, data) → a new FREE note.
+-- The token can only add sessions to its owner's diary. Tokens are stored only as SHA-256 hashes.
+-- The watch uses the public anon key, never the service_role key.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.watch_pairs (
+  code        text primary key,
+  secret_hash text not null,
+  name        text,
+  user_id     uuid references auth.users on delete cascade,
+  created_at  timestamptz not null default now()
+);
+alter table public.watch_pairs enable row level security;   -- no policies: reached only through the functions below
+
+create table if not exists public.watch_devices (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users on delete cascade,
+  name        text,
+  token_hash  text not null unique,
+  created_at  timestamptz not null default now(),
+  last_seen   timestamptz
+);
+alter table public.watch_devices enable row level security;
+drop policy if exists "own watches read" on public.watch_devices;
+create policy "own watches read" on public.watch_devices for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "own watches delete" on public.watch_devices;
+create policy "own watches delete" on public.watch_devices for delete to authenticated using (auth.uid() = user_id);
+
+create table if not exists public.watch_claim_tries (
+  user_id uuid not null references auth.users on delete cascade,
+  at      timestamptz not null default now()
+);
+alter table public.watch_claim_tries enable row level security;
+create index if not exists watch_claim_tries_u on public.watch_claim_tries (user_id, at);
+
+-- 1. watch → code
+create or replace function public.watch_pair_start(p_secret text, p_name text)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare c text;
+begin
+  if p_secret is null or length(p_secret) < 24 or length(p_secret) > 128 then raise exception 'bad secret'; end if;
+  delete from watch_pairs where created_at < now() - interval '15 minutes';
+  if (select count(*) from watch_pairs) > 5000 then raise exception 'busy'; end if;
+  loop
+    c := lpad((floor(random() * 1000000))::int::text, 6, '0');
+    exit when not exists (select 1 from watch_pairs where code = c);
+  end loop;
+  insert into watch_pairs (code, secret_hash, name)
+  values (c, encode(digest(p_secret, 'sha256'), 'hex'), left(coalesce(nullif(trim(p_name), ''), 'Garmin'), 40));
+  return c;
+end $$;
+
+-- 2. signed-in user on the site types the code; returns the watch name, or null for a wrong / expired code
+create or replace function public.watch_pair_claim(p_code text)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare uid uuid := auth.uid(); n text;
+begin
+  if uid is null then raise exception 'not signed in'; end if;
+  if (select count(*) from watch_claim_tries where user_id = uid and at > now() - interval '1 hour') >= 10 then
+    raise exception 'too many tries';
+  end if;
+  update watch_pairs set user_id = uid
+   where code = trim(p_code) and user_id is null and created_at > now() - interval '15 minutes'
+  returning name into n;
+  if not found then
+    insert into watch_claim_tries (user_id) values (uid);   -- kept: a wrong code returns null instead of raising
+    return null;
+  end if;
+  return n;
+end $$;
+
+-- 3. watch polls → its token, exactly once
+create or replace function public.watch_pair_poll(p_code text, p_secret text)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare p watch_pairs; tok text;
+begin
+  select * into p from watch_pairs
+   where code = p_code and secret_hash = encode(digest(p_secret, 'sha256'), 'hex')
+     and created_at > now() - interval '15 minutes';
+  if not found then raise exception 'gone'; end if;
+  if p.user_id is null then return ''; end if;         -- not typed on the site yet
+  tok := encode(gen_random_bytes(32), 'hex');
+  insert into watch_devices (user_id, name, token_hash) values (p.user_id, p.name, encode(digest(tok, 'sha256'), 'hex'));
+  delete from watch_pairs where code = p_code;
+  return tok;
+end $$;
+
+-- 4. watch → new FREE note (a repeated push of the same session is ignored)
+create or replace function public.watch_push(p_token text, p_sid text, p_data jsonb)
+returns boolean language plpgsql security definer set search_path = public, extensions as $$
+declare d watch_devices; v jsonb;
+begin
+  select * into d from watch_devices where token_hash = encode(digest(p_token, 'sha256'), 'hex');
+  if not found then raise exception 'unpaired'; end if;
+  if p_sid is null or p_sid !~ '^[A-Za-z0-9_-]{1,40}$' then raise exception 'bad id'; end if;
+  if jsonb_typeof(p_data) <> 'object' or pg_column_size(p_data) > 65536 then raise exception 'bad data'; end if;
+  if jsonb_typeof(p_data->'blocks') <> 'array' then raise exception 'bad data'; end if;
+  v := p_data || jsonb_build_object('type', 'apnea', 'src', 'watch', 'id', 'w-' || p_sid);
+  if not (v ? 'date') then v := v || jsonb_build_object('date', to_char(now(), 'YYYY-MM-DD')); end if;
+  insert into entries (user_id, id, data, updated_at)
+  values (d.user_id, 'w-' || p_sid, v, now())
+  on conflict (user_id, id) do nothing;
+  update watch_devices set last_seen = now() where id = d.id;
+  return true;
+end $$;
+
+revoke all on function public.watch_pair_start(text, text) from public;
+revoke all on function public.watch_pair_claim(text) from public;
+revoke all on function public.watch_pair_poll(text, text) from public;
+revoke all on function public.watch_push(text, text, jsonb) from public;
+grant execute on function public.watch_pair_start(text, text) to anon, authenticated;
+grant execute on function public.watch_pair_poll(text, text) to anon, authenticated;
+grant execute on function public.watch_push(text, text, jsonb) to anon, authenticated;
+grant execute on function public.watch_pair_claim(text) to authenticated;
