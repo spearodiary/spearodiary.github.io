@@ -32,7 +32,8 @@ const SITE = 'https://spearodiary.github.io/free/';
 const REDIRECT = SB_URL + '/functions/v1/garmin/callback';
 const AUTH_URL = 'https://connect.garmin.com/oauth2Confirm';
 const TOKEN_URL = 'https://diauth.garmin.com/di-oauth2-service/oauth/token';
-const API = 'https://apis.garmin.com/partner-gateway/rest';                            // /user/id, /user/registration
+// /user/id and /user/registration: the PKCE spec names partner-gateway; older accounts answer on wellness-api. Both are tried.
+const APIS = ['https://apis.garmin.com/partner-gateway/rest', 'https://apis.garmin.com/wellness-api/rest'];
 // Only dives / apnea are useful to Spearo FREE; other sports are ignored (no egress, no storage).
 // Garmin's published type list has no diving entries yet, so unknown / OTHER types are kept too;
 // the site checks the FIT file itself (sport = diving) and drops anything else.
@@ -106,9 +107,7 @@ async function callback(url: URL) {
   if (!st || Date.now() - Date.parse(st.created_at) > 3600e3) return back('expired');
   try {
     const t = await token({ grant_type: 'authorization_code', code, code_verifier: st.verifier, redirect_uri: REDIRECT });
-    const r = await fetch(API + '/user/id', { headers: { Authorization: 'Bearer ' + t.access_token } });
-    if (!r.ok) throw new Error('user/id ' + r.status);
-    const gid = String((await r.json()).userId);
+    const gid = await garminUserId(t.access_token);
     // One Garmin account → one Spearo Diary user (re-linking moves it).
     await db.from('garmin_links').delete().eq('garmin_uid', gid);
     await db.from('garmin_links').upsert({ user_id: st.user_id, garmin_uid: gid, ...t });
@@ -119,13 +118,29 @@ async function callback(url: URL) {
   }
 }
 
+// Garmin's user id for an access token (first base URL that answers).
+async function garminUserId(tok: string) {
+  for (const base of APIS) {
+    const r = await fetch(base + '/user/id', { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/json' } });
+    const body = await r.text();
+    if (r.ok) { try { const id = JSON.parse(body).userId; if (id) return String(id); } catch (_) { /* next */ } }
+    console.error('user/id', base, r.status, body.slice(0, 300));
+  }
+  throw new Error('user/id failed');
+}
+
 async function unlink(req: Request) {
   const uid = await who(req);
   if (!uid) return json({ error: 'auth' }, 401);
   const { data: link } = await db.from('garmin_links').select().eq('user_id', uid).maybeSingle();
   if (link) {
     try {
-      await fetch(API + '/user/registration', { method: 'DELETE', headers: { Authorization: 'Bearer ' + (await access(link)) } });
+      const tok = await access(link);
+      for (const base of APIS) {
+        const r = await fetch(base + '/user/registration', { method: 'DELETE', headers: { Authorization: 'Bearer ' + tok } });
+        if (r.ok || r.status === 204) break;
+        console.error('registration', base, r.status, (await r.text()).slice(0, 200));
+      }
     } catch (e) { console.error('deregister at garmin', e); }
     await db.from('garmin_links').delete().eq('user_id', uid);
   }
