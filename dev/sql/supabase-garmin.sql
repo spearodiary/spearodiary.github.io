@@ -37,6 +37,8 @@ create table if not exists public.garmin_inbox (
   created_at timestamptz not null default now(),
   unique (user_id, summary_id)
 );
+-- 'free' (Apnea / Pool Apnea → Spearo FREE) or 'hunt' (Apnea Hunt → spearfishing diary)
+alter table public.garmin_inbox add column if not exists kind text;
 alter table public.garmin_inbox enable row level security;
 drop policy if exists "inbox own read" on public.garmin_inbox;
 create policy "inbox own read" on public.garmin_inbox for select using (auth.uid() = user_id);

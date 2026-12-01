@@ -55,6 +55,38 @@ function toB64(buf: ArrayBuffer) {
   return btoa(s);
 }
 
+// Where an activity belongs: 'hunt' (Apnea Hunt → spearfishing diary) or 'free' (Apnea / Pool Apnea → FREE).
+// FIT sport (mesg 12) / session (mesg 18) carry sport + sub_sport; sub_sport 57 = apnea_hunting, 56 = apnea_diving.
+function fitSport(buf: ArrayBuffer): { sport: number | null; sub: number | null } {
+  const v = new DataView(buf), out = { sport: null as number | null, sub: null as number | null };
+  try {
+    const hs = v.getUint8(0), end = Math.min(buf.byteLength, hs + v.getUint32(4, true));
+    const defs: Record<number, { g: number; f: number[][]; dsz: number }> = {};
+    let o = hs;
+    while (o < end) {
+      const h = v.getUint8(o++);
+      if (h & 0x80) { const d = defs[(h >> 5) & 3]; if (!d) break; o += d.f.reduce((a, x) => a + x[1], 0) + d.dsz; continue; }
+      if (h & 0x40) {
+        const lt = h & 0x0F, dev = h & 0x20; o++; const le = v.getUint8(o++) === 0, g = v.getUint16(o, le); o += 2;
+        const n = v.getUint8(o++), f: number[][] = [];
+        for (let i = 0; i < n; i++) { f.push([v.getUint8(o), v.getUint8(o + 1)]); o += 3; }
+        let dsz = 0; if (dev) { const nd = v.getUint8(o++); for (let i = 0; i < nd; i++) { dsz += v.getUint8(o + 1); o += 3; } }
+        defs[lt] = { g, f, dsz }; continue;
+      }
+      const d = defs[h & 0x0F]; if (!d) break;
+      const sF = d.g === 12 ? 0 : d.g === 18 ? 5 : -1, uF = d.g === 12 ? 1 : d.g === 18 ? 6 : -1;
+      for (const [num, sz] of d.f) {
+        if (sz === 1 && num === sF) { const x = v.getUint8(o); if (x !== 0xFF) out.sport = x; }
+        if (sz === 1 && num === uF) { const x = v.getUint8(o); if (x !== 0xFF) out.sub = x; }
+        o += sz;
+      }
+      o += d.dsz;
+    }
+  } catch (_) { /* partial file: keep what was read */ }
+  return out;
+}
+const kindOf = (type: string, fs: { sub: number | null }) => /HUNT/i.test(type) || fs.sub === 57 ? 'hunt' : 'free';
+
 async function who(req: Request) {
   const t = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!t) return null;
@@ -166,9 +198,11 @@ async function push(req: Request) {
         if (had) continue;
         const r = await fetch(it.callbackURL, { headers: { Authorization: 'Bearer ' + (await access(link)) } });
         if (!r.ok) { console.error('fit', r.status); continue; }
+        const buf = await r.arrayBuffer(), fs = fitSport(buf), kind = kindOf(type, fs);
+        console.log('fit sport', fs.sport, 'sub', fs.sub, '→', kind);
         await db.from('garmin_inbox').insert({
-          user_id: link.user_id, summary_id: sid, activity_type: type || null,
-          name: it.activityName || null, start_ts: it.startTimeInSeconds || null, fit: toB64(await r.arrayBuffer()),
+          user_id: link.user_id, summary_id: sid, activity_type: type || null, kind,
+          name: it.activityName || null, start_ts: it.startTimeInSeconds || null, fit: toB64(buf),
         });
       } catch (e) { console.error('push item', e); }
     }
