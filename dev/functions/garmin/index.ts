@@ -18,7 +18,9 @@
 //   Activity Files (push):   https://mxerbyvbdednjnvhhjlp.supabase.co/functions/v1/garmin/push
 //   Deregistrations (push):  https://mxerbyvbdednjnvhhjlp.supabase.co/functions/v1/garmin/deregister
 //
-// VERIFY against the portal's API docs before going live (marked ⚑ below): endpoint URLs and push body field names.
+// Checked against Garmin's "OAuth2.0 PKCE Specification" and "Activity API 2.1" PDFs (Dec 2026).
+// Push endpoints are set at https://apis.garmin.com/tools/endpoints (log in with client ID + secret):
+// enable only "Activity Files" (+ Deregistrations, User Permissions).
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -28,11 +30,13 @@ const CID = Deno.env.get('GARMIN_CLIENT_ID') || '';
 const CSEC = Deno.env.get('GARMIN_CLIENT_SECRET') || '';
 const SITE = 'https://spearodiary.github.io/free/';
 const REDIRECT = SB_URL + '/functions/v1/garmin/callback';
-const AUTH_URL = 'https://connect.garmin.com/oauth2Confirm';                          // ⚑
-const TOKEN_URL = 'https://diauth.garmin.com/di-oauth2-service/oauth/token';           // ⚑
-const API = 'https://apis.garmin.com/wellness-api/rest';                               // ⚑ /user/id, /user/registration
+const AUTH_URL = 'https://connect.garmin.com/oauth2Confirm';
+const TOKEN_URL = 'https://diauth.garmin.com/di-oauth2-service/oauth/token';
+const API = 'https://apis.garmin.com/partner-gateway/rest';                            // /user/id, /user/registration
 // Only dives / apnea are useful to Spearo FREE; other sports are ignored (no egress, no storage).
-const WANT = /APNEA|DIV|FREEDIV|SPEAR|SNORKEL/i;
+// Garmin's published type list has no diving entries yet, so unknown / OTHER types are kept too;
+// the site checks the FIT file itself (sport = diving) and drops anything else.
+const WANT = /APNEA|DIV|SPEAR|SNORKEL|HUNT|OTHER|UNCATEGORIZED/i;
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -60,7 +64,7 @@ async function who(req: Request) {
 async function token(body: Record<string, string>) {
   const r = await fetch(TOKEN_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + btoa(CID + ':' + CSEC) },
     body: new URLSearchParams({ client_id: CID, client_secret: CSEC, ...body }),
   });
   if (!r.ok) throw new Error('token ' + r.status + ' ' + (await r.text()).slice(0, 200));
@@ -68,7 +72,7 @@ async function token(body: Record<string, string>) {
   return {
     access_token: j.access_token as string,
     refresh_token: (j.refresh_token as string) || body.refresh_token,
-    expires_at: new Date(Date.now() + ((j.expires_in || 3600) - 120) * 1000).toISOString(),
+    expires_at: new Date(Date.now() + ((j.expires_in || 86400) - 600) * 1000).toISOString(),
   };
 }
 
@@ -128,7 +132,8 @@ async function unlink(req: Request) {
   return json({ ok: true });
 }
 
-// ⚑ Body shape: { activityFiles: [{ userId, summaryId, fileType, callbackURL, startTimeInSeconds, activityType?, activityName? }] }
+// Body: { activityFiles: [{ userId, summaryId, fileType, callbackURL, activityType, deviceName, startTimeInSeconds, activityId, activityName, manual }] }
+// Garmin needs HTTP 200 within 30 s, before processing; the callbackURL works once, for 24 h.
 async function push(req: Request) {
   const body = await req.json().catch(() => ({}));
   const items: any[] = body.activityFiles || [];
@@ -136,6 +141,7 @@ async function push(req: Request) {
     for (const it of items) {
       try {
         const type = String(it.activityType || it.activityName || '');
+        console.log('activity', type, it.deviceName || '');
         if (type && !WANT.test(type)) continue;
         if (it.fileType && String(it.fileType).toUpperCase() !== 'FIT') continue;
         const { data: link } = await db.from('garmin_links').select().eq('garmin_uid', String(it.userId)).maybeSingle();
@@ -158,7 +164,7 @@ async function push(req: Request) {
   return new Response('ok');
 }
 
-// ⚑ Body shape: { deregistrations: [{ userId }] }
+// Body: { deregistrations: [{ userId }] } — also sent after our own DELETE /user/registration.
 async function deregister(req: Request) {
   const body = await req.json().catch(() => ({}));
   for (const d of body.deregistrations || []) await db.from('garmin_links').delete().eq('garmin_uid', String(d.userId));
