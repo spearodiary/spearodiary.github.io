@@ -6478,7 +6478,7 @@ function apShOn(){const c=shCfg();return c.ap===undefined?!!c.on:!!c.ap}
      let data,error;try{({data,error}=await sb.rpc('watch_pair_claim',{p_code:c}))}catch(e){error=e}
      if(error){say(t(/too many/i.test(error.message||'')?'apWSlow':/function|PGRST202|does not exist/i.test((error.code||'')+(error.message||''))?'apWNa':'frErr'));return}
      if(!data){say(t('apWBad'));return}
-     inp.value='';say(t('apWOk')(data),true);setTimeout(list,4000)};
+     inp.value='';say(t('apWOk')(data),true);{let n=0;const ul=d.querySelector('.ap-wdl'),k0=ul?ul.querySelectorAll('.ap-wdx').length:0;const tick=async()=>{await list();const k=ul?ul.querySelectorAll('.ap-wdx').length:0;if(k>k0||++n>=20)return;setTimeout(tick,3000)};setTimeout(tick,2000)}};
    $('apWGo').addEventListener('click',go);$('apWCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
    d.addEventListener('click',async e=>{const b=e.target.closest('.ap-wdx');if(!b)return;
      if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=t('apDelQ');setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=t('apWDel')}},4000);return}
