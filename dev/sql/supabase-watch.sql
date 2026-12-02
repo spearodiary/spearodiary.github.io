@@ -96,19 +96,50 @@ end $$;
 -- 4. watch → new FREE note (a repeated push of the same session is ignored)
 create or replace function public.watch_push(p_token text, p_sid text, p_data jsonb)
 returns boolean language plpgsql security definer set search_path = public, extensions as $$
-declare d watch_devices; v jsonb;
+-- New session → new FREE note. Same p_sid again (contractions corrected on the watch, p_data.upd = true):
+-- only cn / c1 of the matching attempts (same ws) are updated; everything else edited on the site is kept.
+-- A correction for a note that was deleted on the site does not bring it back.
+declare d watch_devices; v jsonb; cur jsonb; nb jsonb; bi int; ai int; xb int; xa int; a jsonb; ws jsonb; tgt jsonb; changed boolean := false;
 begin
   select * into d from watch_devices where token_hash = encode(digest(p_token, 'sha256'), 'hex');
   if not found then raise exception 'unpaired'; end if;
   if p_sid is null or p_sid !~ '^[A-Za-z0-9_-]{1,40}$' then raise exception 'bad id'; end if;
   if jsonb_typeof(p_data) <> 'object' or pg_column_size(p_data) > 65536 then raise exception 'bad data'; end if;
   if jsonb_typeof(p_data->'blocks') <> 'array' then raise exception 'bad data'; end if;
-  v := p_data || jsonb_build_object('type', 'apnea', 'src', 'watch', 'id', 'w-' || p_sid);
-  if not (v ? 'date') then v := v || jsonb_build_object('date', to_char(now(), 'YYYY-MM-DD')); end if;
-  insert into entries (user_id, id, data, updated_at)
-  values (d.user_id, 'w-' || p_sid, v, now())
-  on conflict (user_id, id) do nothing;
   update watch_devices set last_seen = now() where id = d.id;
+  select data into cur from entries where user_id = d.user_id and id = 'w-' || p_sid for update;
+  if not found then
+    if coalesce((p_data->>'upd')::boolean, false) then return true; end if;
+    v := (p_data - 'upd') || jsonb_build_object('type', 'apnea', 'src', 'watch', 'id', 'w-' || p_sid);
+    if not (v ? 'date') then v := v || jsonb_build_object('date', to_char(now(), 'YYYY-MM-DD')); end if;
+    insert into entries (user_id, id, data, updated_at) values (d.user_id, 'w-' || p_sid, v, now())
+    on conflict (user_id, id) do nothing;
+    return true;
+  end if;
+  nb := coalesce(cur->'blocks', '[]'::jsonb);
+  for bi in 0 .. jsonb_array_length(p_data->'blocks') - 1 loop
+    for ai in 0 .. coalesce(jsonb_array_length(p_data->'blocks'->bi->'att'), 0) - 1 loop
+      a := p_data->'blocks'->bi->'att'->ai; ws := a->'ws';
+      if ws is null then continue; end if;
+      for xb in 0 .. jsonb_array_length(nb) - 1 loop
+        for xa in 0 .. coalesce(jsonb_array_length(nb->xb->'att'), 0) - 1 loop
+          if nb->xb->'att'->xa->'ws' = ws then
+            tgt := (nb->xb->'att'->xa) - 'cn' - 'c1';
+            if coalesce((a->>'cn')::int, 0) > 0 then
+              tgt := tgt || jsonb_build_object('cn', least((a->>'cn')::int, 200));
+              if a ? 'c1' and jsonb_typeof(a->'c1') = 'number' then tgt := tgt || jsonb_build_object('c1', a->'c1'); end if;
+            end if;
+            if tgt is distinct from nb->xb->'att'->xa then
+              nb := jsonb_set(nb, array[xb::text, 'att', xa::text], tgt); changed := true;
+            end if;
+          end if;
+        end loop;
+      end loop;
+    end loop;
+  end loop;
+  if changed then
+    update entries set data = jsonb_set(cur, '{blocks}', nb), updated_at = now() where user_id = d.user_id and id = 'w-' || p_sid;
+  end if;
   return true;
 end $$;
 
