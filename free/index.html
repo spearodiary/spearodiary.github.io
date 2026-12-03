@@ -6481,11 +6481,15 @@ view0.addEventListener('click',e=>{const fb=e.target.closest('.ap-frres [data-f]
 /* sessions with discipline attempts ("official") are hidden from friends unless shown one by one (s.share); exercise-only sessions are shown unless hidden (s.noShare) */
 const apOfc=s=>blocksOf(s).some(b=>!tbX(s,b)&&(b.att||[]).some(x=>x.v!=null||x.tm!=null));
 const apOff=s=>apOfc(s)?s.share!==true:!!s.noShare;
-const apCanOn=()=>{try{return !!(typeof shMe!=='undefined'&&shMe&&typeof shProf!=='undefined'&&shProf)}catch(_){return false}};
-const apOnB=s=>apCanOn()&&typeof onBtn==='function'?onBtn(apOff(s),'data-apon="'+esc(s.id)+'"'+(apShOn()?'':' data-dim="1"')):'';
+/* remember on this device that the profile exists and the ALL state, so the clouds don't blink while the profile loads */
+const apPf=()=>{try{return typeof shProf!=='undefined'&&shProf?shProf:null}catch(_){return null}};
+const apCanOn=()=>{if(apPf()){try{localStorage.setItem('sn-ap-pf','1')}catch(_){}return true}try{return localStorage.getItem('sn-ap-pf')==='1'}catch(_){return false}};
+const apShOnC=()=>{if(apPf()){const v=apShOn();try{localStorage.setItem('sn-ap-all',v?'1':'0')}catch(_){}return v}try{return localStorage.getItem('sn-ap-all')!=='0'}catch(_){return true}};
+const apOnB=s=>apCanOn()&&typeof onBtn==='function'?onBtn(apOff(s),'data-apon="'+esc(s.id)+'"'+(apShOnC()?'':' data-dim="1"')):'';
+{const so=document.getElementById('signOut');if(so)so.addEventListener('click',()=>{try{localStorage.removeItem('sn-ap-pf');localStorage.removeItem('sn-ap-all')}catch(_){}})}
 /* the profile arrives after the first draw: draw once more so the cloud buttons appear */
 {let n=0,done=false;const w=()=>{if(done)return;try{if(typeof shProf!=='undefined'&&shProf){done=true;if(mode==='apnea'&&!editing)draw();return}}catch(_){}if(++n<40)setTimeout(w,1500)};setTimeout(w,1500)}
-function apAllRow(){if(typeof shMe==='undefined'||!shMe||typeof shProf==='undefined'||!shProf||typeof ON_I==='undefined')return'';const off=!apShOn();
+function apAllRow(){if(!apCanOn()||typeof ON_I==='undefined')return'';const off=!apShOnC();
   return '<div class="ap-allr"><button type="button" class="link ico onoff ap-all'+(off?' off':'')+'" aria-pressed="'+(!off)+'" title="'+esc(t(off?'allOffS':'allOnS'))+'" aria-label="'+esc(t(off?'allOffS':'allOnS'))+'"><span class="all-t">ALL</span>'+(off?OFF_I:ON_I)+'</button></div>'}
 function apShOn(){const c=shCfg();return c.ap===undefined?!!c.on:!!c.ap}
 {const fo=document.getElementById('frOn'),hd=fo&&fo.closest('details');
@@ -7398,7 +7402,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1796262514';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1796262695';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
