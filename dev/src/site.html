@@ -6664,7 +6664,7 @@ function apShOpen(s){apShS=s;apShTf={};let d=$('apShD');if(!d){d=document.create
 const valTxt=(k,v)=>v==null?'':dOf(k)[2]==='t'?fmtT(v):String(v).replace('.',lang==='en'?'.':',');
 function exHtml(b,bi,n){
   return '<div class="ap-blk ap-exb" data-b="'+bi+'"><div class="ap-blk-h"><span class="ap-lab">'+esc(t('apEx'))+'</span>'+'<button type="button" class="ap-rmb" aria-label="'+esc(t('apRmEx'))+'" title="'+esc(t('apRmEx'))+'">×</button>'+'</div>'
-    +'<div class="ap-chips ap-ext">'+EXT.map(k=>'<button type="button" data-ex="'+k+'" class="'+(b.ex===k?'on':'')+'">'+esc(t('apExT')[k])+'</button>').join('')+'</div>'
+    +'<div class="ap-chips ap-ext">'+EXT.filter(k=>!['frc','brt'].includes(k)||b.ex===k).map(k=>'<button type="button" data-ex="'+k+'" class="'+(b.ex===k?'on':'')+'">'+esc(t('apExT')[k])+'</button>').join('')+'</div>'
     +(b.disc==='DRY'||b.disc==='STA'?'':'<span class="ap-lab">'+esc(t('apDisc'))+'</span><div class="ap-chips"><button type="button" class="on" tabindex="-1">'+esc(dOf(b.disc)[1])+'</button></div>'+finIn(b)+distIn(b))+'<div class="ap-exrow"><input name="reps" inputmode="numeric" placeholder="'+esc(t('apExReps'))+'" value="'+esc(b.reps?String(b.reps):'')+'"><input name="best" inputmode="numeric" placeholder="'+esc(t('apExBest'))+'" value="'+esc(b.best!=null?fmtT(b.best):'')+'"></div>'+(b.disc==='DRY'||b.disc==='STA'?'':stkIn(b))
     +'<input name="desc" placeholder="'+esc(t('apExDescPh'))+'" value="'+esc(b.desc||'')+'"></div>'}
 function blockHtml(b,bi,n){if(b.ex)return exHtml(b,bi,n);const u=dOf(b.disc)[2];
