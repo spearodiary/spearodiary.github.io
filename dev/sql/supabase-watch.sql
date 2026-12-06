@@ -169,6 +169,32 @@ begin
   return res;
 end $$;
 
+-- Saved places for "Mar e tempo" on the watch: distinct spot names with coordinates from the owner's
+-- hunting diary notes (spot + gps "lat, lon" or a Google Maps link), most used first. Read-only.
+create or replace function public.watch_spots(p_token text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare d watch_devices; res jsonb;
+begin
+  select * into d from watch_devices where token_hash = encode(digest(p_token, 'sha256'), 'hex');
+  if not found then raise exception 'unpaired'; end if;
+  with g as (
+    select btrim(e.data->>'spot') as name, coalesce(e.data->>'date', '') as dt,
+      coalesce(substring(e.data->>'gps' from '!3d(-?\d{1,2}\.\d+)!4d'), substring(e.data->>'gps' from '@(-?\d{1,2}\.\d+),'), substring(e.data->>'gps' from '(-?\d{1,2}\.\d+)\s*[,;/ ]\s*-?\d{1,3}\.\d+')) as la,
+      coalesce(substring(e.data->>'gps' from '!4d(-?\d{1,3}\.\d+)'), substring(e.data->>'gps' from '@-?\d{1,2}\.\d+,(-?\d{1,3}\.\d+)'), substring(e.data->>'gps' from '-?\d{1,2}\.\d+\s*[,;/ ]\s*(-?\d{1,3}\.\d+)')) as lo
+    from entries e
+    where e.user_id = d.user_id and coalesce(e.data->>'type', '') <> 'apnea'
+      and coalesce(btrim(e.data->>'spot'), '') <> '' and coalesce(e.data->>'gps', '') <> ''
+  ), s as (
+    select lower(name) k, (array_agg(name order by dt desc))[1] as name, count(*) n, max(dt) last,
+      (array_agg(la::float order by dt desc))[1] lat, (array_agg(lo::float order by dt desc))[1] lon
+    from g where la is not null and lo is not null and abs(la::float) <= 90 and abs(lo::float) <= 180
+    group by lower(name)
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('name', name, 'lat', round(lat::numeric, 4), 'lon', round(lon::numeric, 4), 'n', n) order by n desc, last desc), '[]'::jsonb)
+  into res from (select * from s order by n desc, last desc limit 30) s;
+  return res;
+end $$;
+
 revoke all on function public.watch_pair_start(text, text) from public;
 revoke all on function public.watch_pair_claim(text) from public;
 revoke all on function public.watch_pair_poll(text, text) from public;
@@ -179,3 +205,5 @@ grant execute on function public.watch_push(text, text, jsonb) to anon, authenti
 grant execute on function public.watch_pair_claim(text) to authenticated;
 revoke all on function public.watch_history(text, int) from public;
 grant execute on function public.watch_history(text, int) to anon, authenticated;
+revoke all on function public.watch_spots(text) from public;
+grant execute on function public.watch_spots(text) to anon, authenticated;
