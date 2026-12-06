@@ -143,6 +143,32 @@ begin
   return true;
 end $$;
 
+-- History shared between watches: the last sessions recorded by ANY watch of the same account
+-- (FREE notes with src = 'watch'), newest first, so every watch can show the same Histórico.
+-- Read-only; the token only gives access to its owner's watch notes. Depth curves are left out to keep it small.
+create or replace function public.watch_history(p_token text, p_limit int default 30)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare d watch_devices; res jsonb;
+begin
+  select * into d from watch_devices where token_hash = encode(digest(p_token, 'sha256'), 'hex');
+  if not found then raise exception 'unpaired'; end if;
+  update watch_devices set last_seen = now() where id = d.id;
+  select coalesce(jsonb_agg(x.j order by x.dt desc, x.u desc), '[]'::jsonb) into res from (
+    select jsonb_build_object('id', e.id, 'updated_at', e.updated_at,
+             'data', jsonb_set(e.data, '{blocks}', coalesce((
+               select jsonb_agg(case when b ? 'att' and jsonb_typeof(b->'att') = 'array'
+                 then jsonb_set(b, '{att}', coalesce((select jsonb_agg(a - 'dc' - 'dk') from jsonb_array_elements(b->'att') a), '[]'::jsonb))
+                 else b end)
+               from jsonb_array_elements(case when jsonb_typeof(e.data->'blocks') = 'array' then e.data->'blocks' else '[]'::jsonb end) b), '[]'::jsonb))) as j,
+           coalesce(e.data->>'date', '') as dt, e.updated_at as u
+    from entries e
+    where e.user_id = d.user_id and e.data->>'type' = 'apnea' and e.data->>'src' = 'watch'
+    order by coalesce(e.data->>'date', '') desc, e.updated_at desc
+    limit greatest(1, least(coalesce(p_limit, 30), 50))
+  ) x;
+  return res;
+end $$;
+
 revoke all on function public.watch_pair_start(text, text) from public;
 revoke all on function public.watch_pair_claim(text) from public;
 revoke all on function public.watch_pair_poll(text, text) from public;
@@ -151,3 +177,5 @@ grant execute on function public.watch_pair_start(text, text) to anon, authentic
 grant execute on function public.watch_pair_poll(text, text) to anon, authenticated;
 grant execute on function public.watch_push(text, text, jsonb) to anon, authenticated;
 grant execute on function public.watch_pair_claim(text) to authenticated;
+revoke all on function public.watch_history(text, int) from public;
+grant execute on function public.watch_history(text, int) to anon, authenticated;
