@@ -561,6 +561,7 @@ a{color:var(--sea);text-underline-offset:2px}
 #fcBox .fp{fill:var(--sea);opacity:.55}
 #fcBox .fw{stroke:var(--ink)}
 #tideBox .tnd{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+.demobar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin:10px 0 4px;padding:12px 14px;border:1.5px solid var(--accent,#2aa198);border-radius:12px;background:color-mix(in srgb,var(--accent,#2aa198) 12%,transparent)}.demobar .dm-tx{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:13.5px;line-height:1.4}.demobar .dm-t{font-size:15px;letter-spacing:.04em;text-transform:uppercase}.demobar .dm-go{white-space:nowrap}
 .notice{border:1px dashed var(--line);border-radius:6px;padding:9px 12px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
 .list{display:grid;gap:12px}
 .entry{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
@@ -1871,6 +1872,7 @@ html,body,button,a,summary,label,[role=button]{-webkit-tap-highlight-color:trans
   </div>
 </div>
 <div class="wrap" id="appView">
+  <div class="demobar" id="demoBar" hidden><div class="dm-tx"><b class="dm-t"></b><span class="dm-x"></span></div><button type="button" class="primary dm-go" onclick="location.href=location.pathname+'?login'"></button></div>
   <header>
     <h1>Spearo <span>Diary</span></h1>
     <p class="tagline" id="tagline"></p>
@@ -2884,19 +2886,24 @@ function demoStore(){
 ['e2',{type:'dive',date:'2026-11-01',spot:'Arrábida',gps:'38.4700, -8.9800',catches:[{name:'Sargo',sub:'veado',count:1,weight:1.1},{name:'Polvo',count:1,weight:1.8}],depth:9,vis:8,temp:18,timeIn:'08:15',timeOut:'10:00',tideIn:'low',tideOut:'rising',current:'weak',currentDir:'e',sea:'calm',weather:'sunny',mood:'good',notes:'Água limpa, muito peixe nas fendas.',createdAt:4}],
 ['e3',{type:'dive',date:'2026-10-26',spot:'Peniche',gps:'39.3600, -9.4100',catches:[{name:'Robalo',sub:'legitimo',count:1,weight:3.2}],depth:5,vis:4,temp:17,timeIn:'07:00',timeOut:'08:45',tideIn:'rising',tideOut:'high',current:'medium',currentDir:'s',sea:'ripple',weather:'cloudy',mood:'good',notes:'Robalo na espuma junto às pedras ao nascer do sol.',createdAt:3}],
 ['e4',{type:'dive',date:'2026-10-19',spot:'Sesimbra',gps:'38.4300, -9.1000',catches:[{name:'Dourada',count:2,weight:2.1},{name:'Choco',count:1,weight:.9}],depth:11,vis:10,temp:18.5,timeIn:'09:30',timeOut:'11:30',tideIn:'falling',tideOut:'low',current:'none',sea:'calm',weather:'sunny',mood:'good',createdAt:2}],
+['a1',{type:'apnea',date:'',place:'Piscina 25 m',coaches:['Marta Lobo'],t1:'19:30',t2:'21:00',wtp:27,blocks:[{disc:'STA',att:[{v:228,h0:74,hm:49,c1:112,cn:6},{v:256,r:240,h0:71,hm:46,c1:131,cn:8}]},{disc:'DRY',ex:'co2',reps:8,best:110,desc:'8 × 1:50, recup. 2:00 → 0:15'}],notes:'Relaxado, boas sensações no segundo STA.',feel:'good'}],
+['a2',{type:'apnea',date:'',place:'Piscina 50 m',coaches:['Marta Lobo'],t1:'20:00',t2:'21:15',blocks:[{disc:'DYN',fin:'m',dist:50,att:[{v:100,tm:78,h0:82,hm:58},{v:125,tm:97,r:300,h0:80,hm:55}]},{disc:'DYNB',fin:'s',pool:50,tb:'din',dist:50,att:[{v:50,tm:44},{v:50,tm:45,r:90},{v:75,tm:66,r:120,mx:true}]}],notes:'Monofin a funcionar bem nos 125.'}],
+['a3',{type:'apnea',date:'',place:'Piscina 25 m',coaches:[],t1:'18:00',t2:'19:00',blocks:[{disc:'DNF',comp:true,att:[{v:75,tm:71,h0:86,hm:60}]},{disc:'STA',comp:true,att:[{v:262,h0:76,hm:47,c1:140,cn:9}]}],notes:'Prova do clube.'}],
+['a4',{type:'apnea',date:'',place:'Sesimbra',coaches:['Rui Faria'],t1:'10:00',t2:'12:00',blocks:[{disc:'CWT',att:[{v:15.4,md:15.4,dt:58,wt:[17.2,18.1]},{v:18.2,md:18.2,dt:72,r:360,wt:[17.1,18.0],dc:[0,8,17,26,35,44,52,60,68,75,80,84,86,85,82,76,68,58,47,36,25,15,6,0]}]}],notes:'Mar calmo, boa visibilidade.'}],
 ['e5',{type:'dive',date:'2026-10-12',spot:'Ericeira',gps:'38.9600, -9.4200',catches:[],depth:6,vis:1.5,temp:16.5,timeIn:'10:00',timeOut:'11:00',tideIn:'high',current:'strong',currentDir:'sw',sea:'waves',weather:'rain',mood:'bad',notes:'Visibilidade péssima depois da chuva.',createdAt:1}]
 ];
-  E.forEach(([id,d],k)=>{mem[id]={...d,date:day([4,8,14,21,28][k]||30+k)}});
+  const AD={a1:2,a2:5,a3:9,a4:12,e5:28};E.forEach(([id,d],k)=>{mem[id]={...d,date:day(AD[id]!=null?AD[id]:([4,8,14,21,28][k]||30+k))}});
   const emit=()=>listener&&listener(Object.keys(mem).map(id=>({...mem[id],id})));
   return{sub(fn){listener=fn;emit()},newId(){return 'd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},
     async save(id,d){mem[id]=d;emit()},async remove(id){delete mem[id];emit()},async backup(){},async history(){return[]}};
 }
 const DEMO=/[?&]demo(=|&|$)/.test(location.search);
+function startDemo(){document.documentElement.classList.add('is-demo');store=demoStore();loaded=true;$('authView').hidden=true;$('appView').hidden=false;const b=$('demoBar');if(b){b.hidden=false;b.querySelector('.dm-t').textContent=t('demoBarT');b.querySelector('.dm-x').textContent=t('demoBarX');b.querySelector('.dm-go').textContent=t('demoBarGo')}store.sub(onData);setTimeout(()=>{fcFillSelect();fcLoad()},300);downloads=fileDownloads;$('exportCsv').hidden=false}
 Object.assign(T.pt,{offPend:n=>(n===1?'1 alteração guardada':n+' alterações guardadas')+' neste aparelho. Será enviada quando houver internet.',offView:'Sem internet: está a ver a última cópia guardada neste aparelho. Pode adicionar caçadas; serão enviadas depois.',offSaved:'Guardado neste aparelho. Será enviado quando houver internet.'});
 Object.assign(T.en,{offPend:n=>(n===1?'1 change saved':n+' changes saved')+' on this device. It will be sent when you are back online.',offView:'No internet: showing the last copy saved on this device. You can add dives; they will be sent later.',offSaved:'Saved on this device. It will be sent when you are back online.'});
 Object.assign(T.es,{offPend:n=>(n===1?'1 cambio guardado':n+' cambios guardados')+' en este dispositivo. Se enviará cuando haya internet.',offView:'Sin internet: estás viendo la última copia guardada en este dispositivo. Puedes añadir jornadas; se enviarán después.',offSaved:'Guardado en este dispositivo. Se enviará cuando haya internet.'});
-Object.assign(T.pt,{demoMode:'Demonstração com dados de exemplo: pode experimentar tudo, mas nada fica guardado.'});
-Object.assign(T.en,{demoMode:'Demo with sample data: try everything, nothing is saved.'});
+Object.assign(T.pt,{demoMode:'Demonstração com dados de exemplo: pode experimentar tudo, mas nada fica guardado.',demoBarT:'Modo demonstração',demoBarX:'Todas as notas são exemplos criados só para mostrar o que a app faz e não pertencem a pessoas reais. Experimente à vontade: ao recarregar a página, tudo volta ao início.',demoBarGo:'Entrar / Criar conta'});Object.assign(T.es,{demoBarT:'Modo demostración',demoBarX:'Todas las notas son ejemplos creados solo para mostrar lo que hace la app y no pertenecen a personas reales. Pruébalo todo: al recargar la página, todo vuelve al inicio.',demoBarGo:'Entrar / Crear cuenta'});
+Object.assign(T.en,{demoMode:'Demo with sample data: try everything, nothing is saved.',demoBarT:'Demo mode',demoBarX:'All notes are examples made only to show what the app does and do not belong to real people. Try anything you like: reloading the page resets everything.',demoBarGo:'Sign in / Create account'});
 function dbStore(db,uid){
   const nb=db.doc('data/users/'+uid+'/nb'),col=nb.collection('entries'),hist=nb.collection('history');
   return{sub(fn,fail){col.onSnapshot(s=>fn(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata),fail)},
@@ -3077,7 +3084,7 @@ function startApp(user){
 async function boot(){
   document.querySelectorAll('[data-ic]').forEach(el=>{el.outerHTML=ICON[el.dataset.ic]});
   applyLang();sampler=null;$('fixBar').hidden=true;
-  if(DEMO){store=demoStore();loaded=true;showMode('demoMode');store.sub(onData);setTimeout(()=>{fcFillSelect();fcLoad()},300);downloads=fileDownloads;$('exportCsv').hidden=false;return}
+  if(DEMO){startDemo();return}
   if(CFG.supabaseUrl&&CFG.supabaseAnonKey&&!window.supabase){
     for(const u of['https://unpkg.com/@supabase/supabase-js@2.110.1/dist/umd/supabase.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js']){
       await new Promise(ok=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=ok;document.head.append(sc)});if(window.supabase)break;
@@ -3097,7 +3104,7 @@ async function boot(){
   if(linkErr){try{history.replaceState(null,'',location.pathname)}catch(e){}}
   if(recovering&&!data.session&&!linkErr){await new Promise(r=>setTimeout(r,1500));const d2=await sb.auth.getSession();data.session=d2.data.session}
   if(recovering&&!data.session)recovering=false;
-  if(recovering)showAuth();else if(data.session)startApp(data.session.user);else showAuth();
+  if(recovering)showAuth();else if(data.session)startApp(data.session.user);else if(linkErr||/[?&]login(=|&|$)/.test(location.search)||/[?&]code=|access_token=|type=signup|type=magiclink/.test(u0))showAuth();else{sb=null;startDemo()}
   if(linkErr&&!recovering){const err=$('aErr');err.textContent=t(linkErr[1]==='otp_expired'?'resetExpired':'authFail');err.hidden=false;if(data.session)toast(t('resetExpired'))}
 }
 function toast(m){const el=$('toast');el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{el.hidden=true},3200)}
@@ -4648,6 +4655,7 @@ function zonesMap(focus,zid){const o=mapOverlay(openDlg()||document.body,'');con
     else m.fitBounds(ZBOX[REGP]||ZBOX.CON,{padding:[10,10]})}).catch(()=>{box.textContent='—'})}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-zone],[data-zmap]');if(!b)return;ev.preventDefault();ev.stopPropagation();
   if(b.dataset.zmap){zonesMap(null,null);return}const p=(b.dataset.zll||'').split(',').map(Number);zonesMap(p.length===2&&!p.some(isNaN)?{lat:p[0],lon:p[1]}:null,b.dataset.zone)},true);
+
 
 /* ===== Map ruler: tap to add as many points as needed, drag a point to move it, tap a point to remove it.
    Works on the Leaflet map and the Google 2D map; in 3D the button opens the 2D map with the ruler on. While picking a place the crosshair and its bar step aside until the ruler is closed. A tap on a dive pin adds a point exactly there. ===== */
@@ -7405,7 +7413,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1796514861';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1796671970';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
