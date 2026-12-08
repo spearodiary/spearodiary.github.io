@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /dev/
+Sitemap: https://spearodiary.github.io/sitemap.xml
