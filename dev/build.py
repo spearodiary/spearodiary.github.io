@@ -29,13 +29,17 @@ def og(title, desc, img, url):
             '<meta property="og:image" content="%s"><meta property="og:url" content="%s"><meta property="og:type" content="website">'
             '<meta name="twitter:card" content="summary">' % (title, desc, BASE + img, BASE + url))
 assert s.count('<title>Spearo Diary</title>') == 1, 'title not found'
-main = s.replace('<title>Spearo Diary</title>', '<title>Spearo Diary</title>' + og('Spearo Diary', 'Diário de pesca submarina', '/icons/icon-512.png', '/'))
+D1 = 'Diário gratuito de pesca submarina: capturas, locais com GPS, marés, previsão do mar, tamanhos mínimos e zonas proibidas em Portugal. Partilhe com amigos.'
+D2 = 'Diário gratuito de apneia e mergulho livre: treinos de STA, DYN, DNF e profundidade, provas, tabelas CO2 e O2, recordes e gráficos, com Apple Watch e Garmin.'
+def head(title, desc, img, url):
+    return '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">' % (title, desc, BASE + url) + og(title, desc, img, url)
+main = s.replace('<title>Spearo Diary</title>', head('Spearo Diary — diário de pesca submarina', D1, '/icons/icon-512.png', '/'))
 OUT.write_text(main, encoding='utf-8')
 print('wrote', OUT)
 
 # /free/: the same app, opened in FREE (apnea) mode, with its own title and icon so shared links preview as Spearo FREE
 assert s.count('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">') == 1
-free = s.replace('<title>Spearo Diary</title>', '<title>Spearo FREE</title>' + og('Spearo FREE', 'Diário de apneia e treinos de mergulho livre', '/icons/sf-512.png', '/free/'))
+free = s.replace('<title>Spearo Diary</title>', head('Spearo FREE — diário de apneia e mergulho livre', D2, '/icons/sf-512.png', '/free/'))
 free = free.replace('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">', '<link rel="apple-touch-icon" href="/icons/sf-touch-180.png">')
 assert free.count('<link rel="manifest" href="/manifest.webmanifest">') == 1
 free = free.replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/free/sf.webmanifest">')
