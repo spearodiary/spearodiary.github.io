@@ -44,6 +44,9 @@ free = free.replace('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.
 assert free.count('<link rel="manifest" href="/manifest.webmanifest">') == 1
 free = free.replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/free/sf.webmanifest">')
 free = free.replace('<meta name="apple-mobile-web-app-title" content="Spearo Diary">', '<meta name="apple-mobile-web-app-title" content="Spearo FREE">')
+# /free/: in «Sobre» the freediving paragraph comes first (search engines read the page in order)
+import re as _re
+free = _re.sub(r'(<p class="ab-h"[^>]*>.*?</p>)(<p class="ab-a"[^>]*>.*?</p>)', r'\2\1', free, count=1, flags=_re.S)
 (ROOT / 'free').mkdir(exist_ok=True)
 (ROOT / 'free' / 'index.html').write_text(free, encoding='utf-8')
 print('wrote', ROOT / 'free' / 'index.html')

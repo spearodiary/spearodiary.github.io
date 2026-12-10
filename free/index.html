@@ -2257,7 +2257,7 @@ html.bs-on #appView{display:none!important}
       <div class="hist" id="delList" hidden></div>
       </details>
     </section>
-    <section class="set-sec"><details class="so-sec so-fd set-data set-about" id="aboutD"><summary data-i="aboutSum">Sobre</summary><div class="about-t"><p class="ab-h" data-i="aboutP1">O Spearo Diary é um diário gratuito de pesca submarina: registe mergulhos e capturas, o peso e o tamanho de cada peixe, os locais com GPS, as marés, a corrente, a visibilidade e a temperatura da água. Mostra a previsão do mar e do tempo, os tamanhos mínimos de captura e as zonas onde a caça submarina é proibida em Portugal.</p><p class="ab-a" data-i="aboutP2">O Spearo FREE é o diário de apneia e mergulho livre: treinos de estática (STA), dinâmica (DYN, DYNB, DNF) e profundidade (CWT, FIM), provas, tabelas de CO2 e O2, recordes pessoais e gráficos, com Apple Watch e Garmin. Partilhe com amigos e use sem rede.</p></div></details></section>
+    <section class="set-sec"><details class="so-sec so-fd set-data set-about" id="aboutD"><summary data-i="aboutSum">Sobre</summary><div class="about-t"><p class="ab-a" data-i="aboutP2">O Spearo FREE é o diário de apneia e mergulho livre: treinos de estática (STA), dinâmica (DYN, DYNB, DNF) e profundidade (CWT, FIM), provas, tabelas de CO2 e O2, recordes pessoais e gráficos, com Apple Watch e Garmin. Partilhe com amigos e use sem rede.</p><p class="ab-h" data-i="aboutP1">O Spearo Diary é um diário gratuito de pesca submarina: registe mergulhos e capturas, o peso e o tamanho de cada peixe, os locais com GPS, as marés, a corrente, a visibilidade e a temperatura da água. Mostra a previsão do mar e do tempo, os tamanhos mínimos de captura e as zonas onde a caça submarina é proibida em Portugal.</p></div></details></section>
   </div>
 </dialog>
 <dialog id="scD" class="sheet sc-d"><div class="sheet-in">
@@ -7557,7 +7557,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1796909270';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1796909360';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
