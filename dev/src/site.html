@@ -1932,7 +1932,7 @@ html.bs-on #appView{display:none!important}
 #bsBody nav.tools{display:block!important}
 #bsBody nav.tools .tl-ext{display:flex!important}
 #appView[hidden]~#bnav,#appView[hidden]~#bsheet{display:none!important}
-}</style><style>@media (min-width:761px){#bsheet .bs-hd{max-width:760px;margin:0 auto!important;padding:8px 16px!important;box-sizing:border-box}#trio:not(:has(*:not(:empty))){display:none!important}#trio:empty{display:none!important}}</style><style>#list article.entry .acts [data-edit]{display:none!important}#list article.entry:has([data-edit]){cursor:pointer}</style></head>
+}</style><style>@media (min-width:761px){#bsheet .bs-hd{max-width:760px;margin:0 auto!important;padding:8px 16px!important;box-sizing:border-box}#trio:not(:has(*:not(:empty))){display:none!important}#trio:empty{display:none!important}}</style><style>#list article.entry .acts [data-edit]{display:none!important}#list article.entry:has([data-edit]){cursor:pointer}</style><style>@media (min-width:761px){#bsheet[data-mode="mt"] .bs-hd{padding-bottom:0!important}#bsMt>#fcNow.fc-now-out{margin-top:-8px!important}#bsMt>#fcWin:not(:empty){margin-bottom:14px}}</style><style>html.apnea .ap-form .ap-btns{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:4;background:var(--bg);margin:4px -8px 0;padding:10px 8px;border-top:1px solid var(--line)}@media (min-width:761px){html.apnea .ap-form .ap-btns{bottom:92px;border-radius:14px}}</style><style>@media (min-width:761px){body:has(#appView:not([hidden]))::after{content:"";position:fixed;left:0;right:0;bottom:0;height:130px;pointer-events:none;z-index:6;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 85%,transparent) 55%,var(--bg))}}</style></head>
 <body>
 <div class="wrap" id="authView" hidden>
   <div class="auth">
@@ -5677,7 +5677,7 @@ $('gCard').addEventListener('toggle',gDraw);
     tr.style.setProperty('--tw',tr.clientWidth+'px');
     if(rev){const k=vis.findIndex(e=>e.open);if(k>=0&&tr.clientWidth){rev=false;const x=w.slice(0,k).reduce((a,b)=>a+b+gap,0),v=tr.clientWidth;if(x<tr.scrollLeft||x+w[k]>tr.scrollLeft+v)tr.scrollLeft=Math.max(0,x+w[k]-v+8)}}
     tr.style.setProperty('--sx',tr.scrollLeft+'px')}finally{busy=false}};
-  const place=()=>{const home=H();if(tr.nextElementSibling!==home)home.parentNode.insertBefore(tr,home);if(tr.lastElementChild!==f)tr.appendChild(f);lay()};
+  const place=()=>{const home=H();if(tr.nextElementSibling!==home)home.parentNode.insertBefore(tr,home);if(!f.closest('#bsBody')&&tr.lastElementChild!==f)tr.appendChild(f);lay()};
   cards().forEach(e=>e.addEventListener('toggle',()=>{if(e.parentNode!==tr)return;if(e.open){cards().forEach(o=>{if(o!==e&&o.open&&o.parentNode===tr)o.open=false});rev=true}lay()}));
   tr.addEventListener('scroll',()=>tr.style.setProperty('--sx',tr.scrollLeft+'px'),{passive:true});
   addEventListener('resize',lay);try{document.fonts.ready.then(lay)}catch(_){}
@@ -8746,7 +8746,8 @@ try{document.fonts.ready.then(go)}catch(_){}setTimeout(go,300);setTimeout(go,120
 const place=()=>{const n=document.getElementById("fcNow"),mt=document.getElementById("bsMt"),c=document.getElementById("fcCard"),w=document.querySelector(".fcw");if(!n)return;
   if(D.matches&&mt&&c&&c.parentNode===mt){if(mt.firstChild!==n)mt.insertBefore(n,mt.firstChild)}else if(!D.matches&&w&&w.parentNode&&n.parentNode!==w.parentNode){w.parentNode.insertBefore(n,w)}};
 const hook=()=>{const st=document.getElementById("fcStrip"),w=st&&st.closest(".fcw");if(!w){setTimeout(hook,300);return}
-  w.addEventListener("click",()=>{const c=document.getElementById("fcCard");if(!D.matches||!c||!c.closest("#bsBody")||w.closest("#bsBody"))return;c.open=false;if(window.__bnShow)window.__bnShow("mt")},true)};
+  let syn=false;w.addEventListener("click",ev=>{const c=document.getElementById("fcCard");if(syn||!D.matches||!c||!c.closest("#bsBody")||w.closest("#bsBody"))return;ev.stopPropagation();ev.preventDefault();
+    const hd=st.querySelector(".fcs-d");c.open=true;if(hd){syn=true;try{hd.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,clientX:ev.clientX,clientY:ev.clientY}))}finally{syn=false}}if(window.__bnShow)window.__bnShow("mt")},true)};
 setTimeout(()=>{place();hook()},400);setTimeout(place,1500);try{D.addEventListener("change",place)}catch(_){}addEventListener("bs-open",e=>{if(e.detail==="mt")place()})})()</script><script>(()=>{const L=document.getElementById("list");if(!L)return;
 L.addEventListener("click",ev=>{if(ev.defaultPrevented)return;const t=ev.target;if(!t.closest)return;const art=t.closest("article.entry");if(!art)return;
   if(t.closest('a,button,input,select,textarea,label,summary,details,[role=button],[tabindex],img,video,canvas,.catch-item,.photos,.ph,[data-fish],[data-dlog],.tg,.mood,.cmts,.so-cm,.so-lk'))return;
