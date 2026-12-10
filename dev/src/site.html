@@ -4032,6 +4032,9 @@ function drawGuns(list){$('eGuns').innerHTML=list.map((g,i)=>'<div class="gun"><
 $('eGuns').addEventListener('click',ev=>{if(ev.target.closest('[data-gadd]')){const l=[...$('eGuns').querySelectorAll('input')].map(i=>i.value);l.push('');drawGuns(l);const ins=$('eGuns').querySelectorAll('input');ins[ins.length-1].focus()}else if(ev.target.closest('[data-gx]')){ev.target.closest('.gun').remove()}});
 $('addCatch').addEventListener('click',()=>catchRow().querySelector('input').focus());
 $('eCancel').addEventListener('click',()=>$('dlg').close());
+{const d=$('dlg');let down=false;const out=ev=>{const r=d.getBoundingClientRect();return ev.target===d&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)};
+  d.addEventListener('pointerdown',ev=>{down=ev.pointerType==='mouse'&&out(ev)});
+  d.addEventListener('click',ev=>{if(down&&out(ev)&&d.open)$('eCancel').click();down=false})}
 $('ePhotos').addEventListener('click',ev=>{const b=ev.target.closest('[data-rm]');if(b){form.photos=form.photos.filter(p=>p!==b.dataset.rm);drawPhotos()}});
 $('ePhotoInput').addEventListener('change',async ev=>{
   const files=[...ev.target.files];ev.target.value='';if(files.length)exApply(files);if(!assets||!files.length)return;
@@ -8057,12 +8060,13 @@ function cg2Fix(root){(root||document).querySelectorAll('.cg2s').forEach(sp=>{co
     c.addEventListener('click',ev=>{const it=ev.target.closest('.sp-it');if(it)c.scrollTo({top:+it.dataset.v*IH,behavior:'smooth'})})});
   pop.addEventListener('touchmove',ev=>{if(!ev.target.closest('.sp-col'))ev.preventDefault()},{passive:false});
   const close=()=>{pop.hidden=true};
-  pop.addEventListener('click',ev=>{ev.stopPropagation();const x=ev.target.closest('button');if(!x)return;if(x.dataset.x==='clear'){put('');close()}else if(x.dataset.x==='ok'){clearTimeout(st);commit();close()}});
+  let shut=0;pop.addEventListener('pointerdown',ev=>{const x=ev.target.closest('[data-x=ok]');if(!x||pop.hidden)return;ev.preventDefault();clearTimeout(st);commit();close();shut=Date.now()});
+  pop.addEventListener('click',ev=>{ev.stopPropagation();const x=ev.target.closest('button');if(!x||pop.hidden)return;if(x.dataset.x==='clear'){put('');close();shut=Date.now()}else if(x.dataset.x==='ok'){clearTimeout(st);commit();close();shut=Date.now()}});
   const open=()=>{const lab=inp.closest('label');if(!lab)return;const par=lab.parentElement;if(getComputedStyle(par).position==='static')par.style.position='relative';lab.after(pop);
     pop.hidden=false;pop.style.left=Math.max(0,Math.min(lab.offsetLeft,par.clientWidth-pop.offsetWidth))+'px';pop.style.top=(lab.offsetTop+lab.offsetHeight+4)+'px';pop.querySelector('[data-x=clear]').textContent=t('tpClear');setTimeout(()=>pop.scrollIntoView({block:'nearest',behavior:'smooth'}),0);
     const v=apneaS(inp.value)??90;quiet=true;M.scrollTop=Math.min(9,Math.floor(v/60))*IH;S.scrollTop=(v%60)*IH;mark();setTimeout(()=>{quiet=false},150)};
-  let op0=0;inp.addEventListener('click',ev=>{ev.preventDefault();if(Date.now()-op0<500)return;pop.hidden?open():close()});
-  inp.addEventListener('focus',()=>{if(pop.hidden){open();op0=Date.now()}});
+  let op0=0;inp.addEventListener('click',ev=>{ev.preventDefault();if(Date.now()-op0<500||Date.now()-shut<700)return;pop.hidden?open():close()});
+  inp.addEventListener('focus',()=>{if(pop.hidden&&Date.now()-shut>700){open();op0=Date.now()}});
   document.addEventListener('pointerdown',ev=>{if(!pop.hidden&&!ev.target.closest('.ap-pop')&&ev.target!==inp)close()},true);
   $('dlg').addEventListener('close',close)})();
 /* ===== Spot: our own drop-down list ===== */
