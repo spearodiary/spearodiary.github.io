@@ -3879,7 +3879,7 @@ function render(dataChanged){
   updateFishBtn();
   const shown=sorted(entries.filter(matches)),cm=spotCoords();
   const f=shown.reduce((a,e)=>a+catchCount(e),0),kg=shown.reduce((a,e)=>a+catchKg(e),0),dives=shown.reduce((a,e)=>a+(kindOf(e)==='dive'&&+e.dives>0?+e.dives:0),0);
-  {const apT=shown.reduce((a,e)=>a+(typeof e.apneaT==='number'&&e.apneaT>0?e.apneaT:0),0),apTx=apT?(()=>{const h=Math.floor(apT/3600),m=Math.floor(apT%3600/60),s=Math.round(apT%60);return (h?h+'h':'')+(h?String(m).padStart(2,'0'):m)+"'"+String(s).padStart(2,'0')+"'' "+t('apTotSum')})():'';const a=[t('found')(shown.length),dives?t('diveN')(dives):'',apTx].filter(Boolean),b=[f?t('fishN')(f):'',kg?fmt(kg)+' '+t('catchKgS'):''].filter(Boolean);
+  {const apT=Math.round(shown.reduce((a,e)=>a+(typeof e.apneaT==='number'&&e.apneaT>0?e.apneaT:(e.dlog&&Array.isArray(e.dlog.dv)?e.dlog.dv.reduce((q,x)=>q+(x&&+x.dur>0?+x.dur:0),0):0)),0)),apTx=apT?(()=>{const h=Math.floor(apT/3600),m=Math.floor(apT%3600/60),s=Math.round(apT%60);return (h?h+'h':'')+(h?String(m).padStart(2,'0'):m)+"'"+String(s).padStart(2,'0')+"'' "+t('apTotSum')})():'';const a=[t('found')(shown.length),dives?t('diveN')(dives):'',apTx].filter(Boolean),b=[f?t('fishN')(f):'',kg?fmt(kg)+' '+t('catchKgS'):''].filter(Boolean);
    $('summary').innerHTML=entries.length?esc(a.join(' · '))+(b.length?'<span class="sum2"><span class="sum-s"> · </span>'+esc(b.join(' · '))+'</span>':''):''}
   $('exampleNotice').hidden=!entries.some(e=>e.example);
   const list=$('list');
@@ -8302,7 +8302,7 @@ async function impFile(f){try{const name=f.name.toLowerCase();let r;
     if(S.max)put('eDepth',decS(Math.round(S.max*10)/10));if(S.ap)put('eApnea',apneaF(Math.round(S.ap)));
     if(S.tMax!=null)put('eTemp',decS(Math.round(S.tMax*10)/10));if(S.tMin!=null&&S.tMax-S.tMin>=1)put('eTempDeep',decS(Math.round(S.tMin*10)/10));
     if(S.gps&&!$('eGps').value)put('eGps',S.gps[0].toFixed(5)+', '+S.gps[1].toFixed(5));
-    if(r.log){form.dlog=r.log;dlogChip()}
+    if(r.log){form.dlog=r.log;dlogChip();try{const tt=Math.round((r.log.dv||[]).reduce((q,x)=>q+(x&&+x.dur>0?+x.dur:0),0));if(tt>0&&!$('eApneaT').value)put('eApneaT',apneaF(tt))}catch(_){}}
     try{sessDur()}catch(_){}
     toast(t('impOk')([S.n?t('diveN')(S.n):'',S.max?t('maxU')+' '+decS(Math.round(S.max*10)/10)+' m':'',S.ap?t('scApnea')+' '+apneaF(Math.round(S.ap)):''].filter(Boolean).join(' · ')))}
   catch(e){toast(t('impErr'))}}
