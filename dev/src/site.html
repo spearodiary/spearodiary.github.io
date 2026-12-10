@@ -3879,7 +3879,7 @@ function render(dataChanged){
   updateFishBtn();
   const shown=sorted(entries.filter(matches)),cm=spotCoords();
   const f=shown.reduce((a,e)=>a+catchCount(e),0),kg=shown.reduce((a,e)=>a+catchKg(e),0),dives=shown.reduce((a,e)=>a+(kindOf(e)==='dive'&&+e.dives>0?+e.dives:0),0);
-  {const a=[t('found')(shown.length),dives?t('diveN')(dives):''].filter(Boolean),b=[f?t('fishN')(f):'',kg?fmt(kg)+' '+t('catchKgS'):''].filter(Boolean);
+  {const apT=shown.reduce((a,e)=>a+(typeof e.apneaT==='number'&&e.apneaT>0?e.apneaT:0),0),apTx=apT?(()=>{const h=Math.floor(apT/3600),m=Math.floor(apT%3600/60),s=Math.round(apT%60);return (h?h+'h':'')+(h?String(m).padStart(2,'0'):m)+"'"+String(s).padStart(2,'0')+"'' "+t('apTotSum')})():'';const a=[t('found')(shown.length),dives?t('diveN')(dives):'',apTx].filter(Boolean),b=[f?t('fishN')(f):'',kg?fmt(kg)+' '+t('catchKgS'):''].filter(Boolean);
    $('summary').innerHTML=entries.length?esc(a.join(' · '))+(b.length?'<span class="sum2"><span class="sum-s"> · </span>'+esc(b.join(' · '))+'</span>':''):''}
   $('exampleNotice').hidden=!entries.some(e=>e.example);
   const list=$('list');
@@ -7197,7 +7197,7 @@ function catchWarn(name,sub,date,c){
 }
 const cwHtml=w=>w?'<span class="cw cw-'+w.k+'" title="'+esc(w.text)+'">⚠ '+esc(w.k==='ban'?t('cwBanS'):w.k==='min'?t('cwMinS'):t('cwDefS'))+'</span>':'';
 $('eCatches').addEventListener('input',e=>{const r=e.target.closest('#eCatches>*');if(r&&e.target.matches('.cLen,.cWeight,.cCount')&&r._paint)r._paint()});
-Object.assign(T.pt,{cwMin:'Abaixo do tamanho mínimo legal',cwMinS:'abaixo do mínimo'});Object.assign(T.en,{cwMin:'Below the legal minimum size',cwMinS:'undersized'});Object.assign(T.pt,{apneaT:'Apneia total, min:s',apMaxS:'máx.',apTotS:'total'});Object.assign(T.en,{apneaT:'Total breath-hold, min:s',apMaxS:'max',apTotS:'total'});if(T.es)Object.assign(T.es,{apneaT:'Apnea total, min:s',apMaxS:'máx.',apTotS:'total'});if(T.es)Object.assign(T.es,{cwMin:'Por debajo de la talla mínima legal',cwMinS:'bajo talla'});
+Object.assign(T.pt,{cwMin:'Abaixo do tamanho mínimo legal',cwMinS:'abaixo do mínimo'});Object.assign(T.en,{cwMin:'Below the legal minimum size',cwMinS:'undersized'});Object.assign(T.pt,{apTotSum:'apneia total'});Object.assign(T.en,{apTotSum:'total breath-hold'});if(T.es)Object.assign(T.es,{apTotSum:'apnea total'});Object.assign(T.pt,{apneaT:'Apneia total, min:s',apMaxS:'máx.',apTotS:'total'});Object.assign(T.en,{apneaT:'Total breath-hold, min:s',apMaxS:'max',apTotS:'total'});if(T.es)Object.assign(T.es,{apneaT:'Apnea total, min:s',apMaxS:'máx.',apTotS:'total'});if(T.es)Object.assign(T.es,{cwMin:'Por debajo de la talla mínima legal',cwMinS:'bajo talla'});
 $('eDate').addEventListener('change',()=>[...$('eCatches').children].forEach(r=>r._paint&&r._paint()));
 /* ===== Several photos per species (site only): Wikipedia + iNaturalist ===== */
 const galCache=new Map();
