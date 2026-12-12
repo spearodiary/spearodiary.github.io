@@ -3532,6 +3532,16 @@ Object.assign(T.en,{fwSetH:'Sea & weather settings',geoLook:'Looking it up on th
 const FW_DEF={w:5/0.514444,v:1,p:8,h:2};
 function fwGet(){try{const o=JSON.parse(localStorage.getItem('sn-fcwin2')||'null');return Object.assign({},FW_DEF,o||{})}catch(e){return Object.assign({},FW_DEF)}}
 function fwSave(o){try{localStorage.setItem('sn-fcwin2',JSON.stringify(o))}catch(e){}}
+(()=>{let off=false,prefs=null,busy=false;const LT='sn-fcwin2-t';
+const lt=()=>{try{return +localStorage.getItem(LT)||0}catch(_){return 0}};
+const push=async()=>{if(off||!shMe||!sb)return;try{const o=fwGet(),fw={w:o.w,v:o.v,p:o.p,h:o.h,t:lt()||Date.now()};prefs=Object.assign({},prefs||{},{fw});const r=await sb.from('profiles').update({prefs}).eq('user_id',shMe);if(r&&r.error)off=true}catch(_){off=true}};
+const _fs=fwSave;fwSave=function(o){_fs(o);try{localStorage.setItem(LT,String(Date.now()))}catch(_){}push()};
+const pull=async()=>{if(busy||off||!shMe||!sb)return;busy=true;try{const r=await sb.from('profiles').select('prefs').eq('user_id',shMe).maybeSingle();if(r.error){off=true;return}
+  prefs=(r.data&&r.data.prefs)||{};const fw=prefs.fw;
+  if(fw&&(+fw.t||0)>lt()){const o={w:+fw.w,v:+fw.v,p:+fw.p,h:+fw.h};if([o.w,o.v,o.p,o.h].every(isFinite)){_fs(o);try{localStorage.setItem(LT,String(+fw.t))}catch(_){}try{fwFill()}catch(_){}try{drawForecast()}catch(_){}}}
+  else if(lt()&&(!fw||lt()>(+fw.t||0)))await push()}catch(_){off=true}finally{busy=false}};
+let last=null;setInterval(()=>{if(shMe&&shMe!==last){last=shMe;pull()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&shMe)pull()})})()
 const BFT=[1,4,7,11,17,22,28,34,41,48,56,64];
 const wInv=v=>wUnit==='bft'?(v>=12?64:BFT[Math.max(0,Math.round(v))]-0.01):v/WU[wUnit].f(1);
 function fwFill(){const o=fwGet(),W=$('fwW');if(!W)return;const u=wc(o.w);W.value=decS(wUnit==='bft'?Math.round(u):Math.round(u*10)/10);W.step=wUnit==='bft'?1:wUnit==='kmh'?1:wUnit==='ms'?0.5:1;$('fwWu').textContent=WU[wUnit].l;$('fwV').value=decS(o.v);$('fwP').value=decS(o.p);$('fwH').value=decS(o.h)}
