@@ -14,3 +14,26 @@ begin
 end $$;
 revoke all on function public.watch_prefs(text) from public;
 grant execute on function public.watch_prefs(text) to anon, authenticated;
+
+-- The watch may change the session limits too (newest change wins; other prefs keys are kept).
+create or replace function public.watch_set_prefs(p_token text, p_fw jsonb)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare d watch_devices; cur jsonb; w numeric; v numeric; p numeric; h numeric; t bigint;
+begin
+  select * into d from watch_devices where token_hash = encode(digest(p_token, 'sha256'), 'hex');
+  if not found then raise exception 'unpaired'; end if;
+  w := (p_fw->>'w')::numeric; v := (p_fw->>'v')::numeric; p := (p_fw->>'p')::numeric;
+  h := (p_fw->>'h')::numeric; t := (p_fw->>'t')::bigint;
+  if w is null or v is null or p is null or h is null or t is null
+     or w < 0 or w > 100 or v < 0 or v > 20 or p < 0 or p > 30 or h <= 0 or h > 12 then
+    raise exception 'bad_prefs';
+  end if;
+  select prefs->'fw' into cur from profiles where user_id = d.user_id;
+  if cur is not null and coalesce((cur->>'t')::bigint, 0) >= t then return cur; end if;
+  update profiles set prefs = coalesce(prefs, '{}'::jsonb) || jsonb_build_object('fw',
+      jsonb_build_object('w', w, 'v', v, 'p', p, 'h', h, 't', t)), updated_at = now()
+    where user_id = d.user_id;
+  return jsonb_build_object('w', w, 'v', v, 'p', p, 'h', h, 't', t);
+end $$;
+revoke all on function public.watch_set_prefs(text, jsonb) from public;
+grant execute on function public.watch_set_prefs(text, jsonb) to anon, authenticated;
