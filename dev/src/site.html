@@ -3554,12 +3554,18 @@ function fwGet(){try{const o=JSON.parse(localStorage.getItem('sn-fcwin2')||'null
 function fwSave(o){try{localStorage.setItem('sn-fcwin2',JSON.stringify(o))}catch(e){}}
 (()=>{let off=false,prefs=null,busy=false;const LT='sn-fcwin2-t';
 const lt=()=>{try{return +localStorage.getItem(LT)||0}catch(_){return 0}};
-const push=async()=>{if(off||!shMe||!sb)return;try{const o=fwGet(),fw={w:o.w,v:o.v,p:o.p,h:o.h,t:lt()||Date.now()};prefs=Object.assign({},prefs||{},{fw});const r=await sb.from('profiles').update({prefs}).eq('user_id',shMe);if(r&&r.error)off=true}catch(_){off=true}};
+const LL='sn-lang-t',llt=()=>{try{return +localStorage.getItem(LL)||0}catch(_){return 0}};
+const push=async()=>{if(off||!shMe||!sb)return;try{const c=await sb.from('profiles').select('prefs').eq('user_id',shMe).maybeSingle();if(c.error){off=true;return}prefs=Object.assign({},(c.data&&c.data.prefs)||{});
+const o=fwGet(),f0=prefs.fw;if(lt()&&(!f0||lt()>=(+f0.t||0)))prefs.fw={w:o.w,v:o.v,p:o.p,h:o.h,t:lt()};const g0=prefs.lang;if(llt()&&(!g0||llt()>=(+g0.t||0)))prefs.lang={v:lang,t:llt()};const r=await sb.from('profiles').update({prefs}).eq('user_id',shMe);if(r&&r.error)off=true}catch(_){off=true}};
 const _fs=fwSave;fwSave=function(o){_fs(o);try{localStorage.setItem(LT,String(Date.now()))}catch(_){}push()};
+const _sl=setLang;setLang=function(l){_sl(l);try{localStorage.setItem(LL,String(Date.now()))}catch(_){}push()};
 const pull=async()=>{if(busy||off||!shMe||!sb)return;busy=true;try{const r=await sb.from('profiles').select('prefs').eq('user_id',shMe).maybeSingle();if(r.error){off=true;return}
   prefs=(r.data&&r.data.prefs)||{};const fw=prefs.fw;
   if(fw&&(+fw.t||0)>lt()){const o={w:+fw.w,v:+fw.v,p:+fw.p,h:+fw.h};if([o.w,o.v,o.p,o.h].every(isFinite)){_fs(o);try{localStorage.setItem(LT,String(+fw.t))}catch(_){}try{fwFill()}catch(_){}try{drawForecast()}catch(_){}}}
-  else if(lt()&&(!fw||lt()>(+fw.t||0)))await push()}catch(_){off=true}finally{busy=false}};
+  let need=lt()&&(!fw||lt()>(+fw.t||0));const lg=prefs.lang;
+  if(lg&&(+lg.t||0)>llt()&&/^(pt|en|es|it|fr)$/.test(lg.v||'')){if(lg.v!==lang)_sl(lg.v);try{localStorage.setItem(LL,String(+lg.t))}catch(_){}}
+  else if(llt()&&(!lg||llt()>(+lg.t||0)||lg.v!==lang))need=true;
+  if(need)await push()}catch(_){off=true}finally{busy=false}};
 let last=null;setInterval(()=>{if(shMe&&shMe!==last){last=shMe;pull()}},1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&shMe)pull()})})()
 const BFT=[1,4,7,11,17,22,28,34,41,48,56,64];
