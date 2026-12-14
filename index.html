@@ -2477,7 +2477,7 @@ const TIDES=['rising','high','falling','low','slack'],CURRENTS=['none','weak','m
 const LATIN={'Sea bass':'Dicentrarchus spp.','Gilthead bream':'Sparus aurata','Seabream':'Diplodus spp.','Dentex':'Dentex dentex','Red porgy':'Pagrus spp.','Leerfish':'Lichia amia','Mullet':'Mugilidae','Meagre':'Argyrosomus regius','Tuna':'Thunnus spp.','Barracuda':'Sphyraena spp.','Grouper':'Serranidae','Moray':'Muraena helena','Octopus':'Octopus vulgaris','Cuttlefish':'Sepia officinalis','Squid':'Loligo vulgaris','Mackerel':'Scomber colias','Horse mackerel':'Trachurus trachurus','Sole':'Solea spp.','Conger':'Conger conger','Bluefish':'Pomatomus saltatrix','Triggerfish':'Balistes capriscus',
 
  'Wrasse':'Labrus spp.','Bogue':'Boops boops','Spider crab':'Maja spp.','Amberjack':'Seriola spp.','Salema':'Sarpa salpa','Black seabream':'Spondyliosoma cantharus','Pollack':'Pollachius pollachius','Red mullet':'Mullus surmuletus','Parrotfish':'Sparisoma cretense','White trevally':'Pseudocaranx dentex','Forkbeard':'Phycis phycis','Scorpionfish':'Scorpaena spp.','Saddled seabream':'Oblada melanura','John Dory':'Zeus faber','Atlantic bonito':'Sarda sarda','Shi drum':'Umbrina cirrosa','Pandora':'Pagellus erythrinus','Blackspot seabream':'Pagellus bogaraveo','Lobster':'Homarus gammarus','Spiny lobster':'Palinurus spp.','Slipper lobster':'Scyllarides latus'};
-function latinOf(name,sub){const f=fishRow(name);if(!f)return'';const v=sub&&(SUBS[f[0]]||[]).find(x=>x.id===sub);return v&&v.lat||LATIN[f[0]]||''}
+function latinOf(name,sub){const f=fishRow(name);if(!f){const x=libFind(name);return x?x.lat:''}const v=sub&&(SUBS[f[0]]||[]).find(x=>x.id===sub);return v&&v.lat||LATIN[f[0]]||''}
 const dirLabel=d=>(lang!=='en'?{n:'N',ne:'NE',e:'E',se:'SE',s:'S',sw:'SO',w:'O',nw:'NO'}:{n:'N',ne:'NE',e:'E',se:'SE',s:'S',sw:'SW',w:'W',nw:'NW'})[d]||'';
 const DIRA={n:'↑',ne:'↗',e:'→',se:'↘',s:'↓',sw:'↙',w:'←',nw:'↖'};
 const MOUTH={good:'M8 14s1.5 2 4 2 4-2 4-2',ok:'M8 15h8',bad:'M16 16s-1.5-2-4-2-4 2-4 2'};
@@ -2508,7 +2508,9 @@ function norm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').to
 function uniq(a){const m=new Map();a.filter(Boolean).forEach(x=>{const k=norm(x);if(k&&!m.has(k))m.set(k,String(x).trim())});return[...m.values()]}
 const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function fishRow(name){const k=norm(name);return FISH.find(f=>norm(f[0])===k||norm(f[1])===k)}
-function fishLabel(name){const f=fishRow(name);return f?fishNm(f):name}
+function libFind(name){if(!name)return null;try{const L=libBuild(),k=norm(name);return L.find(s=>s.lat===name)||L.find(s=>!s.fish&&(norm(s.pt)===k||norm(libName(s))===k||norm((s.en||'').split(' / ')[0])===k||norm((s.es||'').split(' / ')[0])===k||norm(s.lat)===k))||null}catch(_){return null}}
+function catchNameOut(v){if(!v||fishRow(v))return v;const x=libFind(v);return x&&!x.fish?x.lat:v}
+function fishLabel(name){const f=fishRow(name);if(f)return fishNm(f);const x=libFind(name);return x&&!x.fish?libName(x):name}
 function fishKey(name){const f=fishRow(name);return f?norm(f[0]):norm(name)}
 function speciesOf(e){return(e.catches||[]).map(c=>c.name).filter(Boolean)}
 const catchCount=e=>(e.catches||[]).reduce((s,c)=>s+(c&&c.lost?0:(c.count||1)),0);
@@ -2752,7 +2754,7 @@ document.body.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" style="po
   +Object.keys(ARTDEF).filter(k=>ARTDEF[k]).map(k=>fishSym(k,ARTDEF[k])).join('')+Object.keys(RAW).map(k=>rawSym(k,RAW[k])).join('')+fishSym('Generic',GENERIC_ART)+'</svg>');
 const ARTID=n=>n.replace(/\W+/g,'_');
 function fishSvg(name,sub){
-  const f=fishRow(name);let id='Generic';
+  const f=fishRow(name);let id='Generic';if(!f&&name){const x=libFind(name);if(x&&!x.fish)return libArt(x)}
   if(f){const base=ARTID(f[0]);id=(sub&&ARTDEF[base+'_'+sub])?base+'_'+sub:(ARTDEF[base]||RAW[base])?base:'Generic'}
   return '<svg class="fi" viewBox="0 0 64 36" aria-hidden="true"><use href="#f-'+id+'"/></svg>';
 }
@@ -4024,8 +4026,9 @@ function popKeys(e){
   }else if(e.key==='Enter'&&pop.active>=0){e.preventDefault();pop.onPick(pop.items[pop.active].v)}
 }
 function fishNames(q){
-  const k=norm(q),all=uniq(entries.flatMap(speciesOf).map(fishLabel).concat(FISH.map(fishNm)));
-  return all.filter(n=>{if(!k)return true;const f=fishRow(n);return norm(n).includes(k)||(f&&(norm(f[0]).includes(k)||norm(f[1]).includes(k)||norm(LATIN[f[0]]||'').includes(k)||(SUBS[f[0]]||[]).some(v=>norm(v.lat+' '+v.pt+' '+v.en).includes(k))))}).sort((a,b)=>a.localeCompare(b,locale()));
+  const k=norm(q);let lx=[];try{lx=libBuild().filter(s=>!s.fish&&(!k||s.key.includes(k))).map(libName)}catch(_){}
+  const all=uniq(entries.flatMap(speciesOf).map(fishLabel).concat(FISH.map(fishNm)));
+  return uniq(all.filter(n=>{if(!k)return true;const f=fishRow(n);return norm(n).includes(k)||(f&&(norm(f[0]).includes(k)||norm(f[1]).includes(k)||norm(LATIN[f[0]]||'').includes(k)||(SUBS[f[0]]||[]).some(v=>norm(v.lat+' '+v.pt+' '+v.en).includes(k))))}).concat(lx)).sort((a,b)=>a.localeCompare(b,locale()));
 }
 function updateFishBtn(){
   const sel=$('fSpecies'),b=$('fFishBtn'),o=sel.selectedOptions[0];
@@ -4179,7 +4182,7 @@ $('entryForm').addEventListener('submit',async ev=>{
 });
 function readForm(){
   const v=i=>$(i).value.trim();
-  const catches=[...$('eCatches').children].map(r=>({name:r.querySelector('.cName').value.trim(),sub:r.dataset.sub||'',count:num(r.querySelector('.cCount').value)||1,len:num(r.querySelector('.cLen').value),depth:num(r.querySelector('.cDep').value),where:r.dataset.where?r.dataset.where.split(','):undefined,method:r.dataset.method||undefined,lost:r.dataset.lost?true:undefined,note:r.querySelector('.cNote').value.trim()||undefined,weight:num(r.querySelector('.cWeight').value)})).filter(c=>c.name).map(clean);
+  const catches=[...$('eCatches').children].map(r=>({name:catchNameOut(r.querySelector('.cName').value.trim()),sub:r.dataset.sub||'',count:num(r.querySelector('.cCount').value)||1,len:num(r.querySelector('.cLen').value),depth:num(r.querySelector('.cDep').value),where:r.dataset.where?r.dataset.where.split(','):undefined,method:r.dataset.method||undefined,lost:r.dataset.lost?true:undefined,note:r.querySelector('.cNote').value.trim()||undefined,weight:num(r.querySelector('.cWeight').value)})).filter(c=>c.name).map(clean);
   return{type:(form.original&&kindOf(form.original)!=='dive'&&!catches.length&&!form.mood&&!v('eIn')&&!v('eOut'))?kindOf(form.original):'dive',mood:form.mood,date:v('eDate')||today(),spot:v('eSpot'),gps:normCoords(v('eGps')),gpsLoc:(normCoords(v('eGps'))&&$('eGpsLoc').checked)?1:undefined,wx:form.wx||undefined,catches,
     depth:num(v('eDepth')),maxDepth:undefined,dives:num(v('eDives')),vis:num(v('eVis')),temp:num(v('eTemp')),
     timeIn:v('eIn'),timeOut:v('eOut'),tideIn:v('eTideIn'),tideOut:v('eTideOut'),tide:'',
@@ -7651,7 +7654,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1797199970';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1797276575';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
