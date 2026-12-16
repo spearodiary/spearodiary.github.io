@@ -6523,7 +6523,7 @@ function fdDraw(){return;const h1=hd.querySelector('h1');if(!h1)return;const old
   try{new ResizeObserver(go).observe(hd.querySelector('h1'))}catch(_){}document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})}
 
 /* pool sessions: the depth curve says little (max ~2 m); show the pulse per attempt instead, tap = large chart */
-function apShallow(s){let M=0,C=0;blocksOf(s).forEach(b=>(b.att||[]).forEach(x=>{if(x.md!=null)M=Math.max(M,x.md);if(Array.isArray(x.dc))x.dc.forEach(v=>{C=Math.max(C,v)})}));const D=M>0?M:C/10;return D>0&&D<5&&(apHrList(s).length>=2||!!hrCurve(s))}
+function apShallow(s){let M=0,C=0;blocksOf(s).forEach(b=>(b.att||[]).forEach(x=>{if(x.md!=null)M=Math.max(M,x.md);if(Array.isArray(x.dc))x.dc.forEach(v=>{C=Math.max(C,v)})}));const D=M>0?M:C/10;return D<5&&(apHrList(s).length>=2||!!hrCurve(s))}
 function apHrList(s){const L=[];blocksOf(s).forEach(b=>(b.att||[]).forEach(x=>{if(x.h0!=null||x.hm!=null)L.push({h0:x.h0,hm:x.hm,hp:x.hp,tm:x.tm,r:x.r,ws:x.ws,lab:String(L.length+1)})}));return L}
 function hrSmooth(Q){if(Q.length<3)return Q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');const n=Q.length,d=[],m=[];for(let i=0;i<n-1;i++){const dx=Q[i+1][0]-Q[i][0];d.push(dx>0?(Q[i+1][1]-Q[i][1])/dx:0)}
   m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
@@ -7701,7 +7701,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1797408717';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1797421791';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
