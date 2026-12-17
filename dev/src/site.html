@@ -5692,9 +5692,9 @@ function stDraw(){const box=$('stBox');if(!box||!$('stCard').open)return;stSpecs
     const dims=stDims().map(([hd,cls,fn,keys,lab])=>{const agg=new Map(keys.map(k=>[k,{n:0,f:0}]));dives.forEach(e=>{const k=fn(e);if(k==null||!agg.has(k))return;const a=agg.get(k);a.n++;a.f+=fishOf(e)});
       const rows=[...agg].filter(([,a])=>a.n);const best=rows.filter(([,a])=>a.n>=2&&a.f>0).sort((x,y)=>y[1].f/y[1].n-x[1].f/x[1].n||y[1].n-x[1].n)[0];return{hd,cls,rows,best,lab}}).filter(d=>d.rows.length);
     h+='<p class="hint st-unit">'+esc(t('stFish'))+'</p>'+dims.map(({hd,cls,rows,best,lab})=>{const max=Math.max(...rows.map(([,a])=>a.f/a.n),.01);
-      const si=stSpecs.push({title:t(hd),sub:sub+' · '+t('stPerDive'),rows:rows.map(([k,a])=>({l:lab(k),v:stNum(a.f/a.n),w:a.f/a.n/max,hi:best&&best[0]===k,n:a.n,dim:a.n<3}))})-1;
+      const si=stSpecs.push({title:t(hd),sub:sub+' · '+t('stPerDive'),rows:rows.map(([k,a])=>({l:lab(k),v:stNum(a.f/a.n),w:a.f/a.n/max,hi:best&&best[0]===k,n:a.n,dim:a.n<2}))})-1;
       return '<section class="st-card st-d st-'+cls+'"><div class="st-ch"><h4>'+esc(t(hd))+'</h4>'+stShBtn(si)+'</div>'+rows.map(([k,a])=>{const r=a.f/a.n,isB=best&&best[0]===k;
-        return '<div class="st-r'+(isB?' best':'')+(a.n<3?' few':'')+'"><span class="st-k">'+esc(lab(k))+'</span><span class="st-bar"><i style="width:'+Math.round(r/max*100)+'%"></i></span><span class="st-v"><b>'+stNum(r)+'</b> <small>'+esc(a.n===1?t('stDive1'):t('stDives').replace('{n}',a.n))+'</small></span></div>'}).join('')+'</section>'}).join('');
+        return '<div class="st-r'+(isB?' best':'')+(a.n<2?' few':'')+'"><span class="st-k">'+esc(lab(k))+'</span><span class="st-bar"><i style="width:'+Math.round(r/max*100)+'%"></i></span><span class="st-v"><b>'+stNum(r)+'</b> <small>'+esc(a.n===1?t('stDive1'):t('stDives').replace('{n}',a.n))+'</small></span></div>'}).join('')+'</section>'}).join('');
   }
   box.innerHTML=h+stFillHtml()}
 /* one analysis card → 1080×1350 image (dark sea background, bars, orange = best) */
