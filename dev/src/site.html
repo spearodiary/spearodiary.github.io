@@ -6136,7 +6136,7 @@ if(T.fr)Object.assign(T.fr,{bnMt:'Mer',bnMtT:'Mer et météo',bnTools:'Outils',b
     if(tsc)OPT.forEach(k=>{const b=TBK[k]?$(TBK[k]):tsc.querySelector('.bn-tool[data-k="'+k+'"]');if(b&&!b.querySelector('.bn-plus')){b.insertAdjacentHTML('afterbegin','<span class="bn-plus" role="button" aria-label="'+esc(tx('bnAdd'))+'" title="'+esc(tx('bnAdd'))+'">+</span>')}})};
   {const ab=applyBar;applyBar=function(){ab();badges()}}
   if(tsc)tsc.addEventListener('click',e=>{const p=e.target.closest('.bn-plus');if(!p)return;e.preventDefault();e.stopImmediatePropagation();const b=p.parentNode;const k=keyOf(b);if(k)addTab(k)},true);
-  nav.addEventListener('click',e=>{if(!nav.classList.contains('edit'))return;e.preventDefault();e.stopImmediatePropagation();const x=e.target.closest('.bn-x');if(x){const b=x.closest('[data-bn]');if(b)rmTab(b.dataset.bn)}},true);
+  nav.addEventListener('click',e=>{if(!nav.classList.contains('edit'))return;e.preventDefault();e.stopImmediatePropagation();const x=e.target.closest('.bn-x');if(x){const b=x.closest('[data-bn]');if(b)rmTab(b.dataset.bn)}else if(!noClick)endEdit()},true);
   const endEdit=()=>nav.classList.remove('edit');
   document.addEventListener('pointerdown',e=>{if(nav.classList.contains('edit')&&!e.target.closest('#bnav'))endEdit()},true);
   addEventListener('keydown',e=>{if(e.key==='Escape')endEdit()});
