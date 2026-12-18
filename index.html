@@ -5644,7 +5644,7 @@ function stDims(){const L=k=>t(k);return[
   ['stWind','wind',e=>WINDS.includes(e.wind)?e.wind:null,WINDS,k=>t('wd_'+k).replace(/\s*\(.*\)$/,'')],
   ['stWater','sst',e=>{const v=e.temp!=null?e.temp:e.wx&&e.wx.sst;return v==null?null:v<15?0:v<17?1:v<19?2:v<21?3:4},[0,1,2,3,4],k=>['< 15 °C','15–17 °C','17–19 °C','19–21 °C','> 21 °C'][k]],
   ['stHour','sun',e=>{const tm=e.timeIn||e.timeOut;if(!tm)return null;const h=+tm.slice(0,2);return h<8?0:h<12?1:h<17?2:3},[0,1,2,3],k=>L('stHourB')[k]]]}
-function stNeedFill(){return entries.filter(e=>kindOf(e)==='dive'&&e.date&&(e.timeIn||e.timeOut)&&!e.wx&&coordsOf(e,spotCoords()))}
+function stNeedFill(){return entries.filter(e=>kindOf(e)==='dive'&&e.date&&(e.timeIn||e.timeOut)&&(!e.wx||e.wx.visK==null&&e.wx.wave!=null&&!e.wx.noVis)&&coordsOf(e,spotCoords()))}
 const stNum=v=>(Math.round(v*10)/10).toString().replace('.',lang==='en'?'.':',');
 /* the conditions of one dive as small tiles */
 function stConds(e){const it=[],c=(cls,txt)=>it.push('<span class="st-c st-'+cls+'">'+esc(txt)+'</span>'),x=e.wx||{};
@@ -5746,7 +5746,7 @@ function stDraw(){const box=$('stBox');if(!box||!$('stCard').open)return;
         h+='<section class="st-card"><div class="st-ch"><h4>'+esc(t('stDepth'))+'</h4>'+stShBtn(si)+'</div><div class="st-dp">'+R.map(r=>'<span class="st-dpn">'+esc(fishLabel(r.sp))+'</span><span class="st-dpt"><i style="left:'+P(r.lo)+';width:calc('+P(r.hi)+' - '+P(r.lo)+' + 6px)"></i><b style="left:'+P(r.md)+'"></b></span><span class="st-dpv">'+stNum(r.lo)+'–'+stNum(r.hi)+' m'+(r.w?'<small>'+esc(r.w)+'</small>':'')+'</span>').join('')+'</div><p class="st-note">'+esc(t('stDepthN'))+'</p></section>'}}
     /* 6 · sizes: biggest, average, legal minimum */
     {const SP=stSp?[stSp]:[...spc].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const rows=[];SP.forEach(sp=>{const L=[];let best=null;dives.forEach(e=>(e.catches||[]).forEach(c=>{if(!c||c.lost||c.name!==sp||c.len==null||isNaN(c.len))return;L.push(+c.len);if(!best||c.len>best.len)best={len:+c.len,d:e.date,sub:c.sub}}));if(!L.length)return;
-        let mn=0;try{mn=parseFloat(String(legalOf(sp,best.sub).min||'').replace(',','.'))||0}catch(_){}rows.push({sp,max:best.len,d:best.d,avg:L.reduce((a,b)=>a+b,0)/L.length,n:L.length,mn,below:mn?L.filter(x=>x<mn).length:0})});
+        let mn=0;try{const ms=String(legalOf(sp,best.sub).min||'');if(!/\d\s*k?g\b/i.test(ms))mn=parseFloat(ms.replace(',','.'))||0}catch(_){}rows.push({sp,max:best.len,d:best.d,avg:L.reduce((a,b)=>a+b,0)/L.length,n:L.length,mn,below:mn?L.filter(x=>x<mn).length:0})});
       if(rows.length){const R=rows.slice(0,6);const si=stSpecs.push({title:t('stSizes'),sub:t('stSizesS'),rows:R.map(r=>({l:fishLabel(r.sp)+(r.mn?' · '+t('stMinL')+' '+stNum(r.mn)+' cm':''),v:stNum(r.max)+' cm',w:1,hi:true}))})-1;
         h+='<section class="st-card"><div class="st-ch"><h4>'+esc(t('stSizes'))+'</h4>'+stShBtn(si)+'</div>'+R.map(r=>'<div class="st-sz"><b class="st-szn">'+esc(fishLabel(r.sp))+'</b><span class="st-szm">'+esc(t('stMax'))+' <b>'+stNum(r.max)+' cm</b></span><span class="st-szd">'+esc(t('stAvgW'))+' '+stNum(r.avg)+' cm'+(r.mn?' · '+esc(t('stMinL'))+' '+stNum(r.mn)+' cm':'')+' · '+r.n+'</span><span class="st-szo '+(r.below?'bad':'ok')+'">'+(r.mn?(r.below?esc(t('stBelow').replace('{n}',r.below)):esc(t('stAllAbove'))):'')+'</span></div>').join('')+'</section>'}}
     const hm=v=>{const m=/^(\d{1,2}):(\d{2})/.exec(v||'');return m?+m[1]*60+ +m[2]:null},durH=e=>{const a=hm(e.timeIn),b=hm(e.timeOut);return a!=null&&b!=null&&b>a?(b-a)/60:null},kgOf=e=>(e.catches||[]).filter(c=>c&&!c.lost&&(!stSp||c.name===stSp)).reduce((x,c)=>x+(+c.weight||0),0);
@@ -5855,7 +5855,7 @@ document.addEventListener('click',async ev=>{if(!(ev.target.closest&&ev.target.c
   const list=stNeedFill(),sm=spotCoords(),btn=$('stFill');let done=0;
   for(let i=0;i<list.length;i++){if(btn&&btn.isConnected)btn.textContent=t('stFilling').replace('{i}',i+1).replace('{n}',list.length);
     const e=list[i],c=coordsOf(e,sm);let x=null;try{x=await wxArchive(e.date,e.timeOut||e.timeIn,c.lat,c.lon)}catch(_){}
-    if(x){const cur=entries.find(z=>z.id===e.id);if(cur&&!cur.wx){const ok=await saveEntry(e.id,{...wxPatch(cur,x),wx:x});if(ok)done++}}}
+    const cur=entries.find(z=>z.id===e.id);if(x&&cur&&!cur.wx){const ok=await saveEntry(e.id,{...wxPatch(cur,x),wx:x});if(ok)done++}else if(cur&&cur.wx&&cur.wx.visK==null){const ok=await saveEntry(e.id,{wx:x&&x.visK?{...cur.wx,visS:x.visS,visK:x.visK}:{...cur.wx,noVis:1}});if(ok&&x&&x.visK)done++}}
   stBusy=false;toast(t('stFilled').replace('{n}',done));stDraw()});
 $('stCard').addEventListener('toggle',stDraw);
 document.addEventListener('keydown',ev=>{if(ev.target&&ev.target.id==='stSpBtn')popKeys(ev)});
@@ -7953,7 +7953,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1797548808';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1797588158';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
