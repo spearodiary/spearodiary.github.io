@@ -3442,17 +3442,18 @@ function fcAwSet(){const e=document.getElementById('fcAw');if(e)e.innerHTML=fcDa
 async function fcGet(url){const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);return r.json()}
 async function fcLoad(force){
   fcSpot=fcPick();const key='sn-fc7-'+fcSpot.lat.toFixed(3)+','+fcSpot.lon.toFixed(3);
-  if(!force){try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.at<36e5){fcData=c;fcErr='';drawForecast();return}}catch(e){}}
+  if(!force){try{const c=JSON.parse(localStorage.getItem(key)||'null');let ao0=false;try{const q=new URLSearchParams(location.search).get('wx');ao0=q?q==='apple':localStorage.getItem('sn-wx-only')==='1'}catch(_){}if(c&&Date.now()-c.at<36e5&&!!c.ao===ao0){fcData=c;fcErr='';drawForecast();return}}catch(e){}}
   fcLoading=true;drawForecast();
   const ll='latitude='+fcSpot.lat.toFixed(4)+'&longitude='+fcSpot.lon.toFixed(4);
   try{
     let w=null,fsrc='om';{const d0=Math.floor(Date.now()/864e5)*86400-3*86400,A=await wkHourly(fcSpot.lat,fcSpot.lon,d0,d0+14*86400);if(A){const h=A.hourly,kn=v=>v==null?v:v/1.852;h.wind_speed_10m=h.wind_speed_10m.map(kn);h.wind_gusts_10m=h.wind_gusts_10m.map(kn);w={hourly:h};fsrc='apple'}}
     if(!w)w=await fcGet('https://api.open-meteo.com/v1/forecast?'+ll+'&hourly=weather_code,cloud_cover,precipitation,visibility,temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime&timezone=GMT&forecast_days=14&past_days=3');
     const mq='&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature,sea_level_height_msl&timeformat=unixtime&timezone=GMT&forecast_days=8&past_days=3';
-    let m=await fcGet('https://marine-api.open-meteo.com/v1/marine?'+ll+mq);
+    let AO=false;try{const q=new URLSearchParams(location.search).get('wx');if(q==='apple')localStorage.setItem('sn-wx-only','1');if(q==='all')localStorage.removeItem('sn-wx-only');AO=localStorage.getItem('sn-wx-only')==='1'&&fsrc==='apple'}catch(_){}
+    let m=AO?{hourly:{time:w.hourly.time.slice()}}:await fcGet('https://marine-api.open-meteo.com/v1/marine?'+ll+mq);
     const empty=x=>!x||!x.hourly||!(x.hourly.wave_height||[]).some(v=>v!=null);
-    if(empty(m))m=await fcGet('https://marine-api.open-meteo.com/v1/marine?latitude='+fcSpot.lat.toFixed(4)+'&longitude='+(fcSpot.lon-.08).toFixed(4)+mq);
-    fcData={at:Date.now(),w:w.hourly,m:m.hourly,src:fsrc};fcErr='';
+    if(!AO&&empty(m))m=await fcGet('https://marine-api.open-meteo.com/v1/marine?latitude='+fcSpot.lat.toFixed(4)+'&longitude='+(fcSpot.lon-.08).toFixed(4)+mq);
+    fcData={at:Date.now(),w:w.hourly,m:m.hourly,src:fsrc,ao:AO};fcErr='';
     try{localStorage.setItem(key,JSON.stringify(fcData))}catch(e){}
   }catch(e){fcErr='fcFail'}
   fcLoading=false;drawForecast();
@@ -8243,7 +8244,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1797680194';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1797681623';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
