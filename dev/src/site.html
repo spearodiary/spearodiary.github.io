@@ -3441,7 +3441,7 @@ async function wkHourly(lat,lon,t0,t1){try{if(WK_OFF||localStorage.getItem('sn-w
 function fcAwSet(){const e=document.getElementById('fcAw');if(e)e.innerHTML=fcData&&fcData.src==='apple'?' · '+esc(t('fcAw'))+' <a href="https://weatherkit.apple.com/legal-attribution.html" target="_blank" rel="noopener">Apple Weather</a>':''}
 async function fcGet(url){const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);return r.json()}
 async function fcLoad(force){
-  fcSpot=fcPick();const key='sn-fc6-'+fcSpot.lat.toFixed(3)+','+fcSpot.lon.toFixed(3);
+  fcSpot=fcPick();const key='sn-fc7-'+fcSpot.lat.toFixed(3)+','+fcSpot.lon.toFixed(3);
   if(!force){try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.at<36e5){fcData=c;fcErr='';drawForecast();return}}catch(e){}}
   fcLoading=true;drawForecast();
   const ll='latitude='+fcSpot.lat.toFixed(4)+'&longitude='+fcSpot.lon.toFixed(4);
