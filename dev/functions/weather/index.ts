@@ -48,7 +48,7 @@ async function token() {
 // WeatherKit condition → nearest WMO weather code (what the site's icons understand)
 const WMO: Record<string, number> = {
   Clear: 0, MostlyClear: 1, PartlyCloudy: 2, MostlyCloudy: 3, Cloudy: 3, Foggy: 45, Haze: 45, Smoky: 45,
-  Breezy: 1, Windy: 1, Drizzle: 51, FreezingDrizzle: 56, Rain: 63, HeavyRain: 65, SunShowers: 80, FreezingRain: 66,
+  Breezy: -1, Windy: -1, Drizzle: 51, FreezingDrizzle: 56, Rain: 63, HeavyRain: 65, SunShowers: 80, FreezingRain: 66,
   Flurries: 71, Snow: 73, HeavySnow: 75, SunFlurries: 85, Sleet: 77, WintryMix: 77, Hail: 96, MixedRainAndHail: 96,
   MixedRainAndSleet: 66, MixedRainAndSnow: 77, MixedRainfall: 63, MixedSnowAndSleet: 77, ScatteredShowers: 80,
   ScatteredSnowShowers: 85, IsolatedThunderstorms: 95, ScatteredThunderstorms: 95, StrongStorms: 95, Thunderstorms: 95,
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
         if (H.time.length && ts <= H.time[H.time.length - 1]) continue;
         H.time.push(ts);
         H.temperature_2m.push(h.temperature);
-        H.weather_code.push(WMO[h.conditionCode] ?? (h.cloudCover > .7 ? 3 : h.cloudCover > .3 ? 2 : 0));
+        { const w = WMO[h.conditionCode]; H.weather_code.push(w == null || w < 0 ? (h.cloudCover > .85 ? 3 : h.cloudCover > .5 ? 2 : h.cloudCover > .2 ? 1 : 0) : w); }
         H.cloud_cover.push(h.cloudCover == null ? null as unknown as number : Math.round(h.cloudCover * 100));
         H.precipitation.push(h.precipitationAmount ?? 0);
         H.visibility.push(h.visibility);

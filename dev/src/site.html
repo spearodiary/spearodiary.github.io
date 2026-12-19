@@ -3437,7 +3437,7 @@ function fcFillSelect(){
 let WK_OFF=false;
 async function wkHourly(lat,lon,t0,t1){try{if(WK_OFF||localStorage.getItem('sn-wx-src')==='om')return null}catch(_){}
   try{const k=CFG.supabaseAnonKey,c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);const r=await fetch(CFG.supabaseUrl+'/functions/v1/weather?lat='+lat.toFixed(4)+'&lon='+lon.toFixed(4)+'&start='+Math.floor(t0)+'&end='+Math.floor(t1),{headers:{apikey:k,Authorization:'Bearer '+k},signal:c.signal});clearTimeout(tm);
-    if(!r.ok){if(r.status!==400)WK_OFF=true;return null}const j=await r.json();return j&&j.hourly&&j.hourly.time&&j.hourly.time.length?j:null}catch(_){return null}}
+    if(!r.ok){if(r.status!==400)WK_OFF=true;return null}const j=await r.json();if(!(j&&j.hourly&&j.hourly.time&&j.hourly.time.length))return null;/* sky codes 0–3 from cloud cover (Apple's "Windy"/"Breezy" say nothing about clouds) */const H=j.hourly;if(H.weather_code&&H.cloud_cover)H.weather_code=H.weather_code.map((c,i)=>{const cc=H.cloud_cover[i];return c!=null&&c<=3&&cc!=null?(cc<20?0:cc<50?1:cc<85?2:3):c});return j}catch(_){return null}}
 function fcAwSet(){const e=document.getElementById('fcAw');if(e)e.innerHTML=fcData&&fcData.src==='apple'?' · '+esc(t('fcAw'))+' <a href="https://weatherkit.apple.com/legal-attribution.html" target="_blank" rel="noopener">Apple Weather</a>':''}
 async function fcGet(url){const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);return r.json()}
 async function fcLoad(force){
