@@ -55,6 +55,7 @@ Auth uses email + password. Auth emails go out through a custom SMTP sender (the
 ## Edge functions
 
 `dev/functions/weather/index.ts`: Apple WeatherKit (wind, gusts, air, sky, rain, visibility) for Mar and the archive, in the Open-Meteo shape. Marine data stays Open-Meteo. Secrets WK_TEAM, WK_SID, WK_KID, WK_KEY live only in Supabase (Edge Functions → Secrets). Deploy via editor, name `weather`, Verify JWT off. The site falls back to Open-Meteo when it is missing or fails; `localStorage['sn-wx-src']='om'` forces Open-Meteo for comparison.
+`dev/functions/maplink/index.ts`: turns a Google Maps short link (maps.app.goo.gl) into coordinates for the "Converter link em coordenadas" button; follows redirects only to Google hosts, no secrets. Deploy via editor, name `maplink`, Verify JWT off.
 
 
 `dev/functions/resolve-link/index.ts` opens short Google Maps links (maps.app.goo.gl) on the server so "Outro local" in Mar e tempo can read their coordinates or place name.
