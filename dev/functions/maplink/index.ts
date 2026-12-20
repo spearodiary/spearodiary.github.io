@@ -37,6 +37,12 @@ const HDR = {
   'Accept-Language': 'en',
   'Cookie': 'CONSENT=YES+cb; SOCS=CAI',
 };
+const PHONE = { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', 'Accept-Language': 'en' };
+function linkIn(b: string): string {
+  const t = b.replace(/\\u0026/g, '&').replace(/\\u003d/g, '=').replace(/\\\//g, '/').replace(/&amp;/g, '&');
+  const m = /https:\/\/(?:www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)[^"'<>\s\\]*/i.exec(t);
+  return m ? m[0] : '';
+}
 const ok = (lat: number, lon: number) => Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
 const fix = (lat: number, lon: number) => ({ lat: +lat.toFixed(6), lon: +lon.toFixed(6) });
 function fromBody(b: string): { lat: number; lon: number } | null {
@@ -90,13 +96,17 @@ Deno.serve(async (req) => {
         if (!googleHost(u.hostname)) break;
         continue;
       }
-      const r = await fetch(cur, { redirect: 'manual', headers: HDR });
+      // maps.app.goo.gl answers a desktop browser with a 200 page; a phone gets a normal redirect
+      const r = await fetch(cur, { redirect: 'manual', headers: /goo\.gl$/i.test(u.hostname) ? PHONE : HDR });
       const loc = r.headers.get('location');
       if (!loc) {
         // shared places (…/maps?q=Name,+Address&ftid=…) may carry no coordinates in the address: read them from the page
         const body = (await r.text()).slice(0, 2000000);
         const c2 = fromBody(body);
         if (c2) return json(debug ? { ...c2, chain } : c2);
+        // a page that only links on to Google Maps: follow that link
+        const nx = linkIn(body);
+        if (nx && nx !== cur && !chain.includes(nx)) { cur = nx; u = new URL(cur); chain.push(cur); if (googleHost(u.hostname)) continue; }
         note = 'status ' + r.status + ', page ' + body.length + ' chars';
         break;
       }
