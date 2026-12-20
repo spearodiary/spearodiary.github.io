@@ -31,6 +31,26 @@ function coords(s: string): { lat: number; lon: number } | null {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: +lat.toFixed(6), lon: +lon.toFixed(6) } : null;
 }
 
+// desktop browser headers; the cookies skip Google's EU consent page
+const HDR = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+  'Accept-Language': 'en',
+  'Cookie': 'CONSENT=YES+cb; SOCS=CAI',
+};
+const ok = (lat: number, lon: number) => Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
+const fix = (lat: number, lon: number) => ({ lat: +lat.toFixed(6), lon: +lon.toFixed(6) });
+function fromBody(b: string): { lat: number; lon: number } | null {
+  let m = /(?:center|markers|ll)=(-?\d{1,2}\.\d+)(?:%2C|,)(-?\d{1,3}\.\d+)/i.exec(b);
+  if (m && ok(+m[1], +m[2])) return fix(+m[1], +m[2]);
+  m = /APP_INITIALIZATION_STATE=\[\[\[-?[\d.e+]+,(-?\d{1,3}\.\d+),(-?\d{1,2}\.\d+)\]/.exec(b); // [zoom, lon, lat]
+  if (m && ok(+m[2], +m[1])) return fix(+m[2], +m[1]);
+  m = /\[null,null,(-?\d{1,2}\.\d{4,}),(-?\d{1,3}\.\d{4,})\]/.exec(b);
+  if (m && ok(+m[1], +m[2])) return fix(+m[1], +m[2]);
+  m = /@(-?\d{1,2}\.\d{4,}),(-?\d{1,3}\.\d{4,})/.exec(b);
+  if (m && ok(+m[1], +m[2])) return fix(+m[1], +m[2]);
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   let cur = new URL(req.url).searchParams.get('u') || '';
@@ -45,12 +65,12 @@ Deno.serve(async (req) => {
         if (!googleHost(u.hostname)) break;
         continue;
       }
-      const r = await fetch(cur, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 'Accept-Language': 'en' } });
+      const r = await fetch(cur, { redirect: 'manual', headers: HDR });
       const loc = r.headers.get('location');
       if (!loc) {
-        const body = (await r.text()).slice(0, 300000);
-        const m = /<meta[^>]+content="[^"]*?(?:center|ll)=(-?\d{1,2}\.\d+)(?:%2C|,)(-?\d{1,3}\.\d+)/i.exec(body);
-        if (m) return json({ lat: +(+m[1]).toFixed(6), lon: +(+m[2]).toFixed(6) });
+        // shared places (…/maps?q=Name,+Address&ftid=…) carry no coordinates in the address: read them from the page
+        const c2 = fromBody((await r.text()).slice(0, 2000000));
+        if (c2) return json(c2);
         break;
       }
       cur = new URL(loc, cur).href; u = new URL(cur);
