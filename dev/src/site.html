@@ -4174,7 +4174,7 @@ function setType(k){
 function linkHtml(u,l){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(l)+'</a>'}
 function gpsHint(){
   const v=$('eGps').value.trim(),c=parseCoords(v),h=$('gpsHint');
-  if(c)h.innerHTML=linkHtml(mapsUrl(c.lat.toFixed(5)+','+c.lon.toFixed(5)),'Google Maps')+' · '+linkHtml(windyUrl(c),'Windy');
+  if(c)h.innerHTML=linkHtml(mapsUrl(c.lat.toFixed(5)+','+c.lon.toFixed(5)),'Google Maps');
   else if(isUrl(v))h.innerHTML=linkHtml(v,'Google Maps')+(/goo\.gl|g\.co\/|google\.[a-z.]+\/maps|maps\.google/i.test(v)?' · <button type="button" class="link" id="gpsConv">'+esc(t('gpsConv'))+'</button>':'');
   else h.textContent=t(v?'gpsText':'gpsHint');
 }
