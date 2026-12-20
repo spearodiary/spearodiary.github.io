@@ -18,9 +18,9 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 </style>
 </head>
 <body><main>
-<nav><a href="/">← Spearo Diary</a><a href="#pt">Português</a><a href="/termos/">Terms</a></nav>
+<nav><a href="/">← Spearo Diary</a><a href="#pt">Português</a><a href="#es">Español</a><a href="/termos/">Terms</a></nav>
 <h1>Privacy Policy</h1>
-<p class="muted">Spearo Diary (including Spearo FREE) · https://spearodiary.github.io · Last updated: 8 December 2026</p>
+<p class="muted">Spearo Diary (including Spearo FREE) · https://spearodiary.github.io · Last updated: 20 December 2026</p>
 
 <p>Spearo Diary is a free, non-commercial web app for spearfishers and freedivers, made by an independent developer in Portugal. This page explains what data the app keeps, why, and what you can do about it.</p>
 
@@ -28,7 +28,8 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 <ul>
 <li><b>Account:</b> your email address and a password managed by our authentication provider, used only to sign you in.</li>
 <li><b>Your diary:</b> the dives, catches, freediving training sessions, notes, photos, GPS points of your spots, checklists and settings you enter. This is private: only you can read it.</li>
-<li><b>Optional profile and sharing:</b> if you create a profile and turn on sharing, the name, username, photo and the sessions you choose to share are visible to the people you follow or who follow you. GPS coordinates of your spots are never shared.</li>
+<li><b>Optional profile and sharing:</b> sharing with friends is currently switched off in the app. If you created a profile earlier, its name, username and photo stay stored and are not shown to anyone; you can delete them together with your account. GPS coordinates of your spots are never shared.</li>
+<li><b>Spots kept only on your device:</b> for any spot you can choose “keep on this device only”; its coordinates are then never sent to our servers.</li>
 <li><b>On your device:</b> preferences (language, theme, layout) and an offline copy of the app are kept in your browser.</li>
 </ul>
 
@@ -44,6 +45,8 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 <li><b>GitHub Pages</b> – hosts the website.</li>
 <li><b>Cloudflare Web Analytics</b> – counts page views and visits in aggregate (pages, country, device type, referring site). It uses no cookies and does not identify or follow individual visitors.</li>
 <li><b>Open-Meteo</b> – sea and weather forecasts; it receives the coordinates of the forecast point you select, not your identity.</li>
+<li><b>Apple WeatherKit</b> – wind, air and sky forecasts, requested by our server for the coordinates of the selected point, without your identity.</li>
+<li><b>Google</b> – only when you press “Convert link to coordinates”: our server opens the Google Maps link you pasted to read its coordinates.</li>
 <li>Maps, fonts and code libraries are loaded from their public servers when you open the app.</li>
 </ul>
 
@@ -51,7 +54,7 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 <p>If you choose to connect your Garmin account, Spearo Diary will receive, through the Garmin Connect API, the activity files of your freediving activities (Pool Apnea, Apnea, Apnea Hunt): dive and rest times, discipline, pool length, depth and heart rate. They are used only to create entries in your own private diary. Other activity types are ignored. The files are processed by our own code and stored only with Supabase (database host); an imported file is deleted once its entry is created. We do not sell or share Garmin data with anyone. No AI systems process Garmin data, and it is never used to train, evaluate or improve AI models. You can disconnect Garmin at any time in the app settings or in your Garmin Connect account; after disconnecting, no new data is received, and you can delete the imported entries.</p>
 
 <h2>Your rights</h2>
-<p>You can see, edit, export and delete your entries in the app at any time ("Os seus dados" in the settings). To delete your whole account and all its data, contact us using the link below and we will do it. Under the GDPR you can also ask for access, correction or deletion of your personal data, and you may complain to the Portuguese data protection authority (CNPD).</p>
+<p>You can see, edit, export and delete your entries in the app at any time ("Os seus dados" in the settings). You can also delete your whole account and all its data there ("Apagar a conta"), or ask us using the link below. Under the GDPR you can also ask for access, correction or deletion of your personal data, and you may complain to the Portuguese data protection authority (CNPD).</p>
 
 <h2>Contact</h2>
 <p>Open an issue at <a href="https://github.com/spearodiary/spearodiary.github.io/issues">github.com/spearodiary/spearodiary.github.io/issues</a>.</p>
@@ -63,14 +66,32 @@ hr{border:0;border-top:1px solid var(--line);margin:40px 0}
 <ul>
 <li><b>Conta:</b> o seu e-mail e a palavra-passe, geridos pelo nosso fornecedor de autenticação, usados apenas para iniciar sessão.</li>
 <li><b>O seu diário:</b> mergulhos, capturas, treinos de apneia, notas, fotografias, pontos GPS, checklists e definições. É privado: só o próprio utilizador o pode ver.</li>
-<li><b>Perfil e partilha (opcionais):</b> se criar um perfil e ativar a partilha, o nome, o username, a fotografia e as sessões que escolher partilhar ficam visíveis para os amigos. As coordenadas GPS nunca são partilhadas.</li>
+<li><b>Perfil e partilha (opcionais):</b> a partilha com amigos está desligada de momento. Se criou um perfil antes, o nome, o username e a fotografia continuam guardados e não são mostrados a ninguém; pode apagá-los junto com a conta. As coordenadas GPS nunca são partilhadas.</li>
+<li><b>Pontos só no aparelho:</b> em cada ponto pode escolher “guardar só neste aparelho”; as coordenadas nunca chegam aos nossos servidores.</li>
 <li><b>No seu dispositivo:</b> preferências e uma cópia offline da aplicação ficam guardadas no navegador.</li>
 </ul>
 <h2>O que não fazemos</h2>
-<p>Não há publicidade nem rastreamento de visitantes individuais, não usamos cookies para estatísticas, e os dados não são vendidos nem cedidos a terceiros, exceto aos fornecedores que fazem a aplicação funcionar: Supabase (base de dados, ficheiros e autenticação), GitHub Pages (alojamento), Open-Meteo (previsões; recebe apenas as coordenadas do ponto escolhido) e Cloudflare Web Analytics (conta visitas e páginas vistas de forma agregada, sem cookies e sem identificar ninguém).</p>
+<p>Não há publicidade nem rastreamento de visitantes individuais, não usamos cookies para estatísticas, e os dados não são vendidos nem cedidos a terceiros, exceto aos fornecedores que fazem a aplicação funcionar: Supabase (base de dados, ficheiros e autenticação), GitHub Pages (alojamento), Open-Meteo e Apple WeatherKit (previsões; recebem apenas as coordenadas do ponto escolhido), Google (só quando usa “Converter link em coordenadas”: o nosso servidor abre a ligação do Google Maps que colou) e Cloudflare Web Analytics (conta visitas e páginas vistas de forma agregada, sem cookies e sem identificar ninguém).</p>
 <h2>Garmin Connect (opcional)</h2>
 <p>Se ligar a sua conta Garmin, o Spearo Diary recebe através da Garmin Connect API os ficheiros das atividades de apneia (Pool Apnea, Apnea, Apnea Hunt) e usa-os apenas para criar registos no seu diário privado. Os ficheiros são tratados pelo nosso próprio código e guardados apenas na Supabase (base de dados); cada ficheiro é apagado depois de importado. Os dados Garmin não são vendidos nem partilhados, não são tratados por sistemas de IA e nunca são usados para treinar modelos de IA. Pode desligar a Garmin a qualquer momento e apagar os registos importados.</p>
 <h2>Os seus direitos</h2>
-<p>Pode ver, editar, exportar e apagar os seus registos na aplicação. Para apagar a conta e todos os dados, contacte-nos através do link acima. Ao abrigo do RGPD pode pedir acesso, retificação ou eliminação dos seus dados e apresentar queixa à CNPD.</p>
+<p>Pode ver, editar, exportar e apagar os seus registos na aplicação, e também apagar a conta e todos os dados (“Apagar a conta”), ou pedir-nos através do link acima. Ao abrigo do RGPD pode pedir acesso, retificação ou eliminação dos seus dados e apresentar queixa à CNPD.</p>
+<hr>
+<h1 id="es">Política de privacidad</h1>
+<p>Spearo Diary (incluido Spearo FREE) es una aplicación web gratuita y sin fines comerciales para pescadores submarinos y apneístas, hecha por un desarrollador independiente en Portugal.</p>
+<h2>Qué guardamos</h2>
+<ul>
+<li><b>Cuenta:</b> tu correo electrónico y la contraseña, gestionados por nuestro proveedor de autenticación, usados solo para iniciar sesión.</li>
+<li><b>Tu diario:</b> inmersiones, capturas, entrenamientos de apnea, notas, fotos, puntos GPS, listas y ajustes. Es privado: solo tú puedes verlo.</li>
+<li><b>Perfil y compartir (opcionales):</b> compartir con amigos está desactivado por ahora. Si creaste un perfil antes, el nombre, el nombre de usuario y la foto siguen guardados y no se muestran a nadie; puedes borrarlos junto con la cuenta. Las coordenadas GPS nunca se comparten.</li>
+<li><b>Puntos solo en el dispositivo:</b> en cada punto puedes elegir “guardar solo en este dispositivo”; sus coordenadas nunca llegan a nuestros servidores.</li>
+<li><b>En tu dispositivo:</b> las preferencias y una copia sin conexión de la aplicación se guardan en el navegador.</li>
+</ul>
+<h2>Qué no hacemos</h2>
+<p>No hay publicidad ni seguimiento de visitantes individuales, no usamos cookies para estadísticas y los datos no se venden ni se ceden a terceros, salvo a los proveedores que hacen funcionar la aplicación: Supabase (base de datos, archivos y autenticación), GitHub Pages (alojamiento), Open-Meteo y Apple WeatherKit (previsiones; reciben solo las coordenadas del punto elegido), Google (solo cuando usas “Convertir enlace en coordenadas”: nuestro servidor abre el enlace de Google Maps que pegaste) y Cloudflare Web Analytics (cuenta visitas y páginas vistas de forma agregada, sin cookies y sin identificar a nadie).</p>
+<h2>Garmin Connect (opcional)</h2>
+<p>Si conectas tu cuenta Garmin, Spearo Diary recibe a través de la Garmin Connect API los archivos de tus actividades de apnea (Pool Apnea, Apnea, Apnea Hunt) y los usa solo para crear entradas en tu diario privado. Los archivos los procesa nuestro propio código y se guardan solo en Supabase (base de datos); cada archivo se borra después de importarlo. Los datos de Garmin no se venden ni se comparten, no los procesan sistemas de IA y nunca se usan para entrenar modelos de IA. Puedes desconectar Garmin en cualquier momento y borrar las entradas importadas.</p>
+<h2>Tus derechos</h2>
+<p>Puedes ver, editar, exportar y borrar tus entradas en la aplicación, y también borrar la cuenta y todos los datos (“Apagar a conta” en los ajustes), o pedírnoslo mediante el enlace de contacto de arriba. Según el RGPD puedes pedir acceso, rectificación o supresión de tus datos y presentar una reclamación ante la autoridad portuguesa de protección de datos (CNPD).</p>
 </main></body>
 </html>
