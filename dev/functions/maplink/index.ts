@@ -43,7 +43,7 @@ function linkIn(b: string): string {
   // the first Google Maps link that is not a static image of the map (its centre is the server's region, not the place)
   const re = /https:\/\/(?:www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)[^"'<>\s\\]*/gi;
   let m;
-  while ((m = re.exec(t))) if (!/\/maps\/api\/|staticmap/i.test(m[0])) return m[0];
+  while ((m = re.exec(t))) if (!/\/maps\/api\/|staticmap|\/maps\/vt\//i.test(m[0]) && /\/maps\/place\/|\/maps\/@|[?&](?:q|query|ll)=/i.test(m[0])) return m[0];
   return '';
 }
 const ok = (lat: number, lon: number) => Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
@@ -69,23 +69,34 @@ function placeText(chain: string[]): string {
   }
   return '';
 }
-// fallback: look the place up in OpenStreetMap (Nominatim; light use, attribution shown in the app)
+// fallback: look the place up in OpenStreetMap (Nominatim, then Photon; light use, attribution shown in the app)
+const geoLog: string[] = [];
+async function osm(t: string) {
+  const H = { 'User-Agent': 'SpearoDiary/1.0 (https://spearodiary.github.io)', 'Accept-Language': 'pt,en' };
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(t), { headers: H });
+    geoLog.push('nominatim ' + r.status + ' «' + t + '»');
+    if (r.ok) { const a = await r.json(); if (Array.isArray(a) && a.length && ok(+a[0].lat, +a[0].lon)) return fix(+a[0].lat, +a[0].lon); }
+  } catch (e) { geoLog.push('nominatim ' + String(e)); }
+  try {
+    const r = await fetch('https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(t), { headers: H });
+    geoLog.push('photon ' + r.status + ' «' + t + '»');
+    if (r.ok) { const j = await r.json(); const c = j && j.features && j.features[0] && j.features[0].geometry && j.features[0].geometry.coordinates;
+      if (c && ok(+c[1], +c[0])) return fix(+c[1], +c[0]); }
+  } catch (e) { geoLog.push('photon ' + String(e)); }
+  return null;
+}
 async function geocode(q: string) {
   if (!q) return null;
   const parts = q.split(',').map((x) => x.trim()).filter(Boolean);
-  // try the name with its address, then the address alone (shop names are often unknown to OpenStreetMap)
+  // the name with its address, then the address alone (shop names are often unknown to OpenStreetMap), then postcode + locality
   const tries = [q];
   if (parts.length > 1) tries.push(parts.slice(1).join(', '));
-  const pc = /\b\d{4}-\d{3}\b[^,]*/.exec(q); // Portuguese postcode + locality
-  if (pc) tries.push(pc[0]);
+  const pc = /\b\d{4}-\d{3}\b[^,]*/.exec(q);
+  if (pc) tries.push(pc[0].trim() + ', Portugal');
   for (const t of tries) {
-    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(t),
-      { headers: { 'User-Agent': 'SpearoDiary/1.0 (https://spearodiary.github.io)', 'Accept-Language': 'pt,en' } });
-    if (!r.ok) continue;
-    const a = await r.json();
-    if (!Array.isArray(a) || !a.length) continue;
-    const lat = +a[0].lat, lon = +a[0].lon;
-    if (ok(lat, lon)) return { ...fix(lat, lon), approx: true, place: parts[0] || q, by: t };
+    const c = await osm(t);
+    if (c) return { ...c, approx: true, place: parts[0] || q, by: t };
   }
   return null;
 }
@@ -128,8 +139,8 @@ Deno.serve(async (req) => {
       if (!googleHost(u.hostname)) break;
     }
     const g = await geocode(placeText(chain));
-    if (g) return json(debug ? { ...g, chain, note } : g);
-    return json(debug ? { error: 'no coordinates in this link', chain, note } : { error: 'no coordinates in this link' }, 422);
+    if (g) return json(debug ? { ...g, geo: geoLog, chain, note } : g);
+    return json(debug ? { error: 'no coordinates in this link', place: placeText(chain), geo: geoLog, chain, note } : { error: 'no coordinates in this link' }, 422);
   } catch (e) {
     return json(debug ? { error: 'could not read this link', chain, note: String(e) } : { error: 'could not read this link' }, 422);
   }
