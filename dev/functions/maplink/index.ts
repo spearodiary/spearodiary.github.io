@@ -51,33 +51,62 @@ function fromBody(b: string): { lat: number; lon: number } | null {
   return null;
 }
 
+// the place name / address that a link names, when it carries no coordinates
+function placeText(chain: string[]): string {
+  for (const c of chain.slice().reverse()) {
+    let d = c; try { d = decodeURIComponent(c.replace(/\+/g, ' ')); } catch (_) { /* keep */ }
+    const m = /\/maps\/place\/([^/@?&]+)/.exec(d) || /[?&](?:q|query|destination|daddr)=([^&]+)/.exec(d);
+    if (m && !/^-?\d{1,2}\.\d+\s*,/.test(m[1])) return m[1].replace(/\s+/g, ' ').trim();
+  }
+  return '';
+}
+// fallback: look the place up in OpenStreetMap (Nominatim; light use, attribution shown in the app)
+async function geocode(q: string) {
+  if (!q) return null;
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q),
+    { headers: { 'User-Agent': 'SpearoDiary/1.0 (https://spearodiary.github.io)', 'Accept-Language': 'pt,en' } });
+  if (!r.ok) return null;
+  const a = await r.json();
+  if (!Array.isArray(a) || !a.length) return null;
+  const lat = +a[0].lat, lon = +a[0].lon;
+  return ok(lat, lon) ? { ...fix(lat, lon), approx: true, place: q.split(',')[0].trim() } : null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  let cur = new URL(req.url).searchParams.get('u') || '';
+  const sp = new URL(req.url).searchParams, debug = sp.get('debug') === '1';
+  let cur = sp.get('u') || '';
+  const chain: string[] = [];
+  let note = '';
   try {
     let u = new URL(cur);
     if (u.protocol !== 'https:' || !googleHost(u.hostname)) return json({ error: 'not a Google Maps link' }, 400);
+    chain.push(cur);
     for (let i = 0; i < 8; i++) {
       const c = coords(cur);
-      if (c) return json(c);
+      if (c) return json(debug ? { ...c, chain } : c);
       if (/^consent\./i.test(u.hostname) && u.searchParams.get('continue')) {
-        cur = u.searchParams.get('continue')!; u = new URL(cur);
+        cur = u.searchParams.get('continue')!; u = new URL(cur); chain.push(cur);
         if (!googleHost(u.hostname)) break;
         continue;
       }
       const r = await fetch(cur, { redirect: 'manual', headers: HDR });
       const loc = r.headers.get('location');
       if (!loc) {
-        // shared places (…/maps?q=Name,+Address&ftid=…) carry no coordinates in the address: read them from the page
-        const c2 = fromBody((await r.text()).slice(0, 2000000));
-        if (c2) return json(c2);
+        // shared places (…/maps?q=Name,+Address&ftid=…) may carry no coordinates in the address: read them from the page
+        const body = (await r.text()).slice(0, 2000000);
+        const c2 = fromBody(body);
+        if (c2) return json(debug ? { ...c2, chain } : c2);
+        note = 'status ' + r.status + ', page ' + body.length + ' chars';
         break;
       }
-      cur = new URL(loc, cur).href; u = new URL(cur);
+      cur = new URL(loc, cur).href; u = new URL(cur); chain.push(cur);
       if (!googleHost(u.hostname)) break;
     }
-    return json({ error: 'no coordinates in this link' }, 422);
-  } catch (_) {
-    return json({ error: 'could not read this link' }, 422);
+    const g = await geocode(placeText(chain));
+    if (g) return json(debug ? { ...g, chain, note } : g);
+    return json(debug ? { error: 'no coordinates in this link', chain, note } : { error: 'no coordinates in this link' }, 422);
+  } catch (e) {
+    return json(debug ? { error: 'could not read this link', chain, note: String(e) } : { error: 'could not read this link' }, 422);
   }
 });
