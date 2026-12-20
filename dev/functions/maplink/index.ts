@@ -60,7 +60,7 @@ function fromBody(b: string): { lat: number; lon: number } | null {
   return null;
 }
 
-// the place name / address that a link names, when it carries no coordinates
+// the place name / address that a link names, when it carries no coordinates (the app looks it up)
 function placeText(chain: string[]): string {
   for (const c of chain.slice().reverse()) {
     let d = c; try { d = decodeURIComponent(c.replace(/\+/g, ' ')); } catch (_) { /* keep */ }
@@ -69,38 +69,6 @@ function placeText(chain: string[]): string {
   }
   return '';
 }
-// fallback: look the place up in OpenStreetMap (Nominatim, then Photon; light use, attribution shown in the app)
-const geoLog: string[] = [];
-async function osm(t: string) {
-  const H = { 'User-Agent': 'SpearoDiary/1.0 (https://spearodiary.github.io)', 'Accept-Language': 'pt,en' };
-  try {
-    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(t), { headers: H });
-    geoLog.push('nominatim ' + r.status + ' «' + t + '»');
-    if (r.ok) { const a = await r.json(); if (Array.isArray(a) && a.length && ok(+a[0].lat, +a[0].lon)) return fix(+a[0].lat, +a[0].lon); }
-  } catch (e) { geoLog.push('nominatim ' + String(e)); }
-  try {
-    const r = await fetch('https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(t), { headers: H });
-    geoLog.push('photon ' + r.status + ' «' + t + '»');
-    if (r.ok) { const j = await r.json(); const c = j && j.features && j.features[0] && j.features[0].geometry && j.features[0].geometry.coordinates;
-      if (c && ok(+c[1], +c[0])) return fix(+c[1], +c[0]); }
-  } catch (e) { geoLog.push('photon ' + String(e)); }
-  return null;
-}
-async function geocode(q: string) {
-  if (!q) return null;
-  const parts = q.split(',').map((x) => x.trim()).filter(Boolean);
-  // the name with its address, then the address alone (shop names are often unknown to OpenStreetMap), then postcode + locality
-  const tries = [q];
-  if (parts.length > 1) tries.push(parts.slice(1).join(', '));
-  const pc = /\b\d{4}-\d{3}\b[^,]*/.exec(q);
-  if (pc) tries.push(pc[0].trim() + ', Portugal');
-  for (const t of tries) {
-    const c = await osm(t);
-    if (c) return { ...c, approx: true, place: parts[0] || q, by: t };
-  }
-  return null;
-}
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const sp = new URL(req.url).searchParams, debug = sp.get('debug') === '1';
@@ -138,9 +106,10 @@ Deno.serve(async (req) => {
       cur = new URL(loc, cur).href; u = new URL(cur); chain.push(cur);
       if (!googleHost(u.hostname)) break;
     }
-    const g = await geocode(placeText(chain));
-    if (g) return json(debug ? { ...g, geo: geoLog, chain, note } : g);
-    return json(debug ? { error: 'no coordinates in this link', place: placeText(chain), geo: geoLog, chain, note } : { error: 'no coordinates in this link' }, 422);
+    // no coordinates anywhere: return the place name / address so the app can look it up on the device
+    // (OpenStreetMap refuses requests from cloud servers; Apple Maps on the iPhone, OpenStreetMap from the browser)
+    const place = placeText(chain);
+    return json(debug ? { error: 'no coordinates in this link', place, chain, note } : { error: 'no coordinates in this link', place }, 422);
   } catch (e) {
     return json(debug ? { error: 'could not read this link', chain, note: String(e) } : { error: 'could not read this link' }, 422);
   }

@@ -5773,10 +5773,14 @@ Object.assign(T.es,{stMore:'{p}% peces',stVsAvg:'{a} por jornada vs {b} de media
   stFill:'Rellenar las condiciones de {n} inmersiones antiguas',stFilling:'Rellenando {i} de {n}…',stFilled:'Hecho: {n} inmersiones rellenadas.',stFillHint:'Solo se rellenan campos vacíos; no cambia nada de lo que escribiste.'});
 
 /* points kept on this device only: the cloud copy of the entry has no coordinates, this browser keeps them by entry id */
+/* a place name / address → approximate coordinates, looked up from the browser in OpenStreetMap (Nominatim) */
+async function osmFind(q){const p=q.split(',').map(x=>x.trim()).filter(Boolean),tries=[q];if(p.length>1)tries.push(p.slice(1).join(', '));const pc=/\b\d{4}-\d{3}\b[^,]*/.exec(q);if(pc)tries.push(pc[0].trim()+', Portugal');
+  for(const s of tries){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(s),{headers:{'Accept-Language':lang||'pt'}});if(!r.ok)continue;const a=await r.json();
+    if(Array.isArray(a)&&a.length){const lat=+a[0].lat,lon=+a[0].lon;if(isFinite(lat)&&isFinite(lon))return{lat,lon}}}catch(_){}}return null}
 function gpsLocDefOn(){try{return localStorage.getItem('sn-gpslocdef')==='1'}catch(_){return false}}
 {const g=document.getElementById('gpsLocDef');if(g){g.checked=gpsLocDefOn();g.addEventListener('change',()=>{try{localStorage.setItem('sn-gpslocdef',g.checked?'1':'0')}catch(_){}})}}
 document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('#gpsConv');if(!b)return;ev.preventDefault();const el=$('eGps'),v=el.value.trim();b.disabled=true;b.textContent=t('gpsConvBusy');
-  try{const k=CFG.supabaseAnonKey,c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);const r=await fetch(CFG.supabaseUrl+'/functions/v1/maplink?u='+encodeURIComponent(v),{headers:{apikey:k,Authorization:'Bearer '+k},signal:c.signal});clearTimeout(tm);const j=await r.json();
+  try{const k=CFG.supabaseAnonKey,c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);const r=await fetch(CFG.supabaseUrl+'/functions/v1/maplink?u='+encodeURIComponent(v),{headers:{apikey:k,Authorization:'Bearer '+k},signal:c.signal});clearTimeout(tm);let j=await r.json();if(j&&typeof j.lat!=='number'&&j.place){const g=await osmFind(j.place);if(g)j={lat:g.lat,lon:g.lon,approx:true,place:j.place.split(',')[0].trim()}}
     if(j&&typeof j.lat==='number'&&typeof j.lon==='number'&&el.value.trim()===v){el.value=j.lat.toFixed(5)+', '+j.lon.toFixed(5);el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));if(j.approx){const h=$('gpsHint'),s=document.createElement('small');s.className='gps-approx';s.textContent=t('gpsConvApprox').replace('{p}',j.place||'');h.appendChild(document.createElement('br'));h.appendChild(s)}return}}catch(_){}
   const h=$('gpsHint');if(el.value.trim()===v)h.textContent=t('gpsConvFail')});
 function gpsLocMap(uid){try{return JSON.parse(localStorage.getItem('sd-gpsloc-'+uid)||'{}')||{}}catch(_){return{}}}
