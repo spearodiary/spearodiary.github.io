@@ -24,7 +24,7 @@ function coords(s: string): { lat: number; lon: number } | null {
   const m =
     /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/.exec(str) ||
     /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/.exec(str) ||
-    /[?&](?:q|query|ll|center|destination|daddr)=(?:loc:)?\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(str) ||
+    /[?&](?:q|query|ll|destination|daddr)=(?:loc:)?\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(str) ||
     /\/(-?\d{1,2}\.\d{3,})\s*,\s*\+?(-?\d{1,3}\.\d{3,})/.exec(str);
   if (!m) return null;
   const lat = +m[1], lon = +m[2];
@@ -40,8 +40,11 @@ const HDR = {
 const PHONE = { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1', 'Accept-Language': 'en' };
 function linkIn(b: string): string {
   const t = b.replace(/\\u0026/g, '&').replace(/\\u003d/g, '=').replace(/\\\//g, '/').replace(/&amp;/g, '&');
-  const m = /https:\/\/(?:www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)[^"'<>\s\\]*/i.exec(t);
-  return m ? m[0] : '';
+  // the first Google Maps link that is not a static image of the map (its centre is the server's region, not the place)
+  const re = /https:\/\/(?:www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)[^"'<>\s\\]*/gi;
+  let m;
+  while ((m = re.exec(t))) if (!/\/maps\/api\/|staticmap/i.test(m[0])) return m[0];
+  return '';
 }
 const ok = (lat: number, lon: number) => Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
 const fix = (lat: number, lon: number) => ({ lat: +lat.toFixed(6), lon: +lon.toFixed(6) });
