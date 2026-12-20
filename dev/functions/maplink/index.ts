@@ -69,13 +69,22 @@ function placeText(chain: string[]): string {
 // fallback: look the place up in OpenStreetMap (Nominatim; light use, attribution shown in the app)
 async function geocode(q: string) {
   if (!q) return null;
-  const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(q),
-    { headers: { 'User-Agent': 'SpearoDiary/1.0 (https://spearodiary.github.io)', 'Accept-Language': 'pt,en' } });
-  if (!r.ok) return null;
-  const a = await r.json();
-  if (!Array.isArray(a) || !a.length) return null;
-  const lat = +a[0].lat, lon = +a[0].lon;
-  return ok(lat, lon) ? { ...fix(lat, lon), approx: true, place: q.split(',')[0].trim() } : null;
+  const parts = q.split(',').map((x) => x.trim()).filter(Boolean);
+  // try the name with its address, then the address alone (shop names are often unknown to OpenStreetMap)
+  const tries = [q];
+  if (parts.length > 1) tries.push(parts.slice(1).join(', '));
+  const pc = /\b\d{4}-\d{3}\b[^,]*/.exec(q); // Portuguese postcode + locality
+  if (pc) tries.push(pc[0]);
+  for (const t of tries) {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(t),
+      { headers: { 'User-Agent': 'SpearoDiary/1.0 (https://spearodiary.github.io)', 'Accept-Language': 'pt,en' } });
+    if (!r.ok) continue;
+    const a = await r.json();
+    if (!Array.isArray(a) || !a.length) continue;
+    const lat = +a[0].lat, lon = +a[0].lon;
+    if (ok(lat, lon)) return { ...fix(lat, lon), approx: true, place: parts[0] || q, by: t };
+  }
+  return null;
 }
 
 Deno.serve(async (req) => {
@@ -102,7 +111,9 @@ Deno.serve(async (req) => {
       if (!loc) {
         // shared places (…/maps?q=Name,+Address&ftid=…) may carry no coordinates in the address: read them from the page
         const body = (await r.text()).slice(0, 2000000);
-        const c2 = fromBody(body);
+        // a page for a named place (…?q=Name,+Address) is centred on the server's own region, not on the place:
+        // only read coordinates from the page when the link names no place
+        const c2 = placeText(chain) ? null : fromBody(body);
         if (c2) return json(debug ? { ...c2, chain } : c2);
         // a page that only links on to Google Maps: follow that link
         const nx = linkIn(body);
