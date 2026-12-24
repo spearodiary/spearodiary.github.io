@@ -1,3 +1,4 @@
+/* tests: answer «O que pratica?» as Both unless a test asks to see the question (tf-prac) */try{if(!localStorage.getItem("sn-prac")&&!localStorage.getItem("tf-prac"))localStorage.setItem("sn-prac","both")}catch(_){}
 window.NOTEBOOK_CONFIG={supabaseUrl:'https://x.supabase.co',supabaseAnonKey:'k'};
 window.supabase={createClient(){
 const DB=()=>JSON.parse(localStorage.getItem('mdb')||'{}'),SV=d=>localStorage.setItem('mdb',JSON.stringify(d));
