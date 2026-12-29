@@ -3697,7 +3697,7 @@ const pull=async()=>{if(busy||off||!shMe||!sb)return;busy=true;try{const r=await
   {const pr=prefs.prac;if(window.__prac){if(pr&&(+pr.t||0)>lpt()&&/^(hunt|apnea|both)$/.test(pr.v||''))window.__prac.set(pr.v,+pr.t,true);else if(lpt()&&window.__prac.has()&&(!pr||lpt()>(+pr.t||0)||pr.v!==window.__prac.get()))need=true}}
   if(need)await push()}catch(_){off=true}finally{busy=false;window.__prefsPulled=true;try{window.__pracAsk&&window.__pracAsk()}catch(_){}}};window.__prefsPush=()=>push();window.__prefsOn=()=>!!(shMe&&sb&&!off);
 let last=null;setInterval(()=>{if(shMe&&shMe!==last){last=shMe;pull()}},1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&shMe)pull()});addEventListener('focus',()=>{if(shMe)pull()});setInterval(()=>{if(document.visibilityState==='visible'&&shMe)pull()},15000)})()
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&shMe)pull()});addEventListener('focus',()=>{if(shMe)pull()});setInterval(()=>{if(document.visibilityState==='visible'&&shMe)pull()},15000);setInterval(()=>{off=false},60000)})()
 const BFT=[1,4,7,11,17,22,28,34,41,48,56,64];
 const wInv=v=>wUnit==='bft'?(v>=12?64:BFT[Math.max(0,Math.round(v))]-0.01):v/WU[wUnit].f(1);
 function fwFill(){const o=fwGet(),W=$('fwW');if(!W)return;const u=wc(o.w);W.value=decS(wUnit==='bft'?Math.round(u):Math.round(u*10)/10);W.step=wUnit==='bft'?1:wUnit==='kmh'?1:wUnit==='ms'?0.5:1;$('fwWu').textContent=WU[wUnit].l;$('fwV').value=decS(o.v);$('fwP').value=decS(o.p);$('fwH').value=decS(o.h)}
