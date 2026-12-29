@@ -3345,7 +3345,7 @@ function startApp(user){
   try{localStorage.setItem('sd-user',JSON.stringify({id:user.id,email:user.email||''}))}catch(e){}
   store=sbStore(user.id);assets=sbAssets(user.id);downloads=fileDownloads;
   frStart(user);$('shotBlock').hidden=false;$('photoBlock').hidden=false;$('exportCsv').hidden=false;$('backupBtn').hidden=false;
-  loadTimer=setTimeout(()=>{if(!loaded)showMode('loadSlow')},10000);
+  loadTimer=setTimeout(()=>{if(!loaded){showMode('loadSlow');if(!entries.length)render(false)}},10000);
   store.sub(l=>{if(modeKey==='loadSlow')showMode('');onData(l)},()=>{clearTimeout(loadTimer);loaded=true;showMode('loadDead');render(false)});
 }
 async function boot(){
@@ -4050,7 +4050,7 @@ function render(dataChanged){
   $('exampleNotice').hidden=!entries.some(e=>e.example);
   const list=$('list');
   if(shown.length)list.innerHTML=shown.map(e=>entryHtml(e,cm)).join('');
-  else if(!entries.length)list.innerHTML=readOnly?'':(loaded&&typeof obEmpty==='function'&&!(typeof DEMO!=='undefined'&&DEMO)?obEmpty():'<div class="empty"><h2>'+esc(loaded?t('emptyT'):t('loading'))+'</h2><p>'+esc(t('emptyB'))+'</p></div>');
+  else if(!entries.length)list.innerHTML=readOnly?'':(typeof obEmpty==='function'&&!(typeof DEMO!=='undefined'&&DEMO)&&(loaded||modeKey||obSeen())?obEmpty():'<div class="empty"><h2>'+esc(loaded?t('emptyT'):t('loading'))+'</h2><p>'+esc(t('emptyB'))+'</p></div>');
   else list.innerHTML='<div class="empty"><h2>'+esc(t('noneT'))+'</h2><p>'+esc(t('noneB'))+'</p></div>';
 }
 function renderPreview(){
@@ -8056,7 +8056,9 @@ const OB_IC={pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
 const obIc=k=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+OB_IC[k]+'</svg>';
 function obPrac(){try{return window.__prac&&window.__prac.has()?window.__prac.get():'both'}catch(_){return 'both'}}
 /* the welcome shown instead of «As suas entradas vão aparecer aqui» once the account has loaded and has no entries */
-function obEmpty(){const p=obPrac();
+/* the welcome stays until the first entry: once shown on this device it is shown again at once, even while the entries are still loading */
+function obSeen(){try{return localStorage.getItem('sn-ob')==='1'}catch(_){return false}}
+function obEmpty(){const p=obPrac();try{localStorage.setItem('sn-ob','1')}catch(_){}
   const step=(ic,k,act)=>'<li><span class="ob-ic">'+obIc(ic)+'</span><div><b>'+esc(t(k+'T'))+'</b><span>'+esc(t(k+'B'))+'</span>'+act+'</div></li>';
   return '<div class="empty ob"><h2>'+esc(t('obT'))+'</h2><p>'+esc(t('obB'))+'</p><ol class="ob-st">'
     +step('pen','ob1','<button type="button" class="link" data-ob="write">'+esc(t('ob1A'))+'</button>')
@@ -8629,7 +8631,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1798535215';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1798539400';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
