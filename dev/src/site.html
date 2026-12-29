@@ -3336,7 +3336,7 @@ $('newPassForm').addEventListener('submit',async ev=>{
   catch(e){err.textContent=t('authFail');err.hidden=false}
   $('nGo').disabled=false;
 });
-$('signOut').addEventListener('click',async()=>{try{const u=JSON.parse(localStorage.getItem('sd-user')||'null');localStorage.removeItem('sd-user');if(u){localStorage.removeItem('sd-cache-'+u.id)}}catch(e){}await sb.auth.signOut();location.reload()});
+$('signOut').addEventListener('click',async()=>{try{const u=JSON.parse(localStorage.getItem('sd-user')||'null');localStorage.removeItem('sd-user');if(u){localStorage.removeItem('sd-cache-'+u.id)}}catch(e){}try{await sb.auth.signOut({scope:'local'})}catch(e){}location.reload()});
 let started=false;
 function startApp(user){
   if(started||recovering)return;started=true;setTimeout(()=>{fcFillSelect();fcLoad()},300);
