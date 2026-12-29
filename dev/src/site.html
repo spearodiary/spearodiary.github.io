@@ -4050,7 +4050,7 @@ function render(dataChanged){
   $('exampleNotice').hidden=!entries.some(e=>e.example);
   const list=$('list');
   if(shown.length)list.innerHTML=shown.map(e=>entryHtml(e,cm)).join('');
-  else if(!entries.length)list.innerHTML=readOnly?'':'<div class="empty"><h2>'+esc(loaded?t('emptyT'):t('loading'))+'</h2><p>'+esc(t('emptyB'))+'</p></div>';
+  else if(!entries.length)list.innerHTML=readOnly?'':(loaded&&typeof obEmpty==='function'&&!(typeof DEMO!=='undefined'&&DEMO)?obEmpty():'<div class="empty"><h2>'+esc(loaded?t('emptyT'):t('loading'))+'</h2><p>'+esc(t('emptyB'))+'</p></div>');
   else list.innerHTML='<div class="empty"><h2>'+esc(t('noneT'))+'</h2><p>'+esc(t('noneB'))+'</p></div>';
 }
 function renderPreview(){
@@ -6324,7 +6324,7 @@ const G_FMT={max:v=>gN1(v)+' m',avg:v=>gN1(v)+' m',dur:v=>gMS(v),hang:v=>gMS(v),
 const G_UP={max:1,avg:1,dur:1,hang:1,surf:-1,n:1,under:1,ratio:-1,hr:-1,tb:0,fish:1};
 /* the card: pick any day with watch data and see all of its charts right here; tap a chart to open it big */
 function gDraw(){const box=$('gBox');if(!box||!$('gCard').open)return;const S=gSessions();
-  if(!S.length){box.innerHTML='<p class="hint">'+esc(t('gNone'))+'</p>';return}
+  if(!S.length){box.innerHTML=typeof gEmptyHtml==='function'?gEmptyHtml():'<p class="hint">'+esc(t('gNone'))+'</p>';return}
   let k=S.findIndex(s=>s.e.id===gDay);if(k<0){k=S.length-1;gDay=S[k].e.id}const s=S[k];
   const lab=x=>fmtDate(x.date)+(x.e.spot?' · '+x.e.spot:'');
   let h='<div class="g-row g-dayrow"><button type="button" class="g-nav" id="gPrev" aria-label="'+esc(t('gPrev'))+'" title="'+esc(t('gPrev'))+'"'+(k?'':' disabled')+'>‹</button>'
@@ -6332,7 +6332,7 @@ function gDraw(){const box=$('gBox');if(!box||!$('gCard').open)return;const S=gS
     +'<button type="button" class="g-nav" id="gNext" aria-label="'+esc(t('gNext'))+'" title="'+esc(t('gNext'))+'"'+(k<S.length-1?'':' disabled')+'>›</button>'
     +'</div>';
   let body='';try{body=dlogHtml(s.e.dlog)}catch(err){body='<p class="hint">'+esc(String(err))+'</p>'}
-  box.innerHTML=h+'<div class="g-day">'+body+'</div>'}
+  box.innerHTML=h+'<div class="g-day">'+body+(typeof gHasHr==='function'&&!gHasHr(s.e.dlog)?'<p class="hint g-nohr">'+esc(t('gNoHr'))+'</p>':'')+'</div>'}
 function gPick(btn,items,onPick){const box=btn.parentNode;if(pop&&pop.box===box){closePop();return}openPop(box,items,v=>{onPick(v);closePop();gDraw();const nb=$(btn.id);if(nb)nb.focus()})}
 document.addEventListener('click',ev=>{const tg=ev.target.closest&&ev.target.closest('#gDayBtn,#gPrev,#gNext,[data-g-open],#gBox figure.dlc[data-k]');if(!tg)return;
   const S=gSessions(),k=S.findIndex(s=>s.e.id===gDay);
@@ -8029,6 +8029,49 @@ Object.assign(T.es,{gaNo:'Galicia: hoy no se permite la pesca submarina (solo fi
   window.__gaDraw=draw;
   if(typeof defBanner==='function'){const _d=defBanner;try{defBanner=function(){_d();draw()}}catch(_){}}
   setTimeout(draw,0);setTimeout(draw,1500);setInterval(draw,6e4);document.addEventListener('click',()=>setTimeout(draw,50),true);document.addEventListener('change',()=>setTimeout(draw,50),true)})();
+
+/* ---- First steps: welcome for a new account (empty diary) and a clear empty state for «Os meus gráficos» ---- */
+Object.assign(T.pt,{obT:'Bem-vindo ao Spearo Diary',obB:'O seu diário de pesca submarina. Para começar:',
+  ob1T:'Escreva a primeira entrada',ob1B:'Toque em «Nova sessão» e anote o local, o peixe e as condições.',ob1A:'Começar',
+  ob2T:'Importe os mergulhos do relógio',ob2B:'Ficheiro FIT, UDDF ou Garmin XML numa entrada: profundidade, tempos e gráficos aparecem sozinhos.',ob2A:'Importar ficheiro',
+  ob3T:'Treina apneia?',ob3B:'Spearo FREE: tabelas CO2/O2, STA e piscina, com o seu histórico.',ob3A:'Abrir Apneia',
+  obDemo:'Ver um diário de exemplo',
+  gNoT:'Ainda sem dados de mergulho',gNoB:'Estes gráficos usam a profundidade e o tempo de cada mergulho, que só o relógio regista. Importe os mergulhos de um relógio (ficheiro FIT, UDDF ou Garmin XML) numa entrada e os gráficos aparecem aqui.',gNoA:'Importar',
+  gNoHr:'Esta sessão não tem dados de frequência cardíaca.'});
+Object.assign(T.en,{obT:'Welcome to Spearo Diary',obB:'Your spearfishing diary. To get started:',
+  ob1T:'Write your first entry',ob1B:'Tap “New session” and note the spot, the fish and the conditions.',ob1A:'Start',
+  ob2T:'Import the dives from your watch',ob2B:'A FIT, UDDF or Garmin XML file in an entry: depth, times and charts appear by themselves.',ob2A:'Import a file',
+  ob3T:'Do you train apnea?',ob3B:'Spearo FREE: CO2/O2 tables, STA and pool, with your history.',ob3A:'Open Apnea',
+  obDemo:'See a sample diary',
+  gNoT:'No dive data yet',gNoB:'These charts use the depth and time of each dive, which only a watch records. Import the dives from a watch (FIT, UDDF or Garmin XML file) in an entry and the charts appear here.',gNoA:'Import',
+  gNoHr:'This session has no heart rate data.'});
+Object.assign(T.es,{obT:'Bienvenido a Spearo Diary',obB:'Tu diario de pesca submarina. Para empezar:',
+  ob1T:'Escribe tu primera entrada',ob1B:'Toca «Nueva jornada» y anota el lugar, los peces y las condiciones.',ob1A:'Empezar',
+  ob2T:'Importa las inmersiones del reloj',ob2B:'Un archivo FIT, UDDF o Garmin XML en una entrada: profundidad, tiempos y gráficos aparecen solos.',ob2A:'Importar archivo',
+  ob3T:'¿Entrenas apnea?',ob3B:'Spearo FREE: tablas CO2/O2, STA y piscina, con tu historial.',ob3A:'Abrir Apnea',
+  obDemo:'Ver un diario de ejemplo',
+  gNoT:'Aún sin datos de inmersión',gNoB:'Estos gráficos usan la profundidad y el tiempo de cada inmersión, que solo registra el reloj. Importa las inmersiones de un reloj (archivo FIT, UDDF o Garmin XML) en una entrada y los gráficos aparecen aquí.',gNoA:'Importar',
+  gNoHr:'Esta sesión no tiene datos de frecuencia cardíaca.'});
+const OB_IC={pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',watch:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2.500l1.500 1"/>',free:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.500 1.500"/>'};
+const obIc=k=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+OB_IC[k]+'</svg>';
+function obPrac(){try{return window.__prac&&window.__prac.has()?window.__prac.get():'both'}catch(_){return 'both'}}
+/* the welcome shown instead of «As suas entradas vão aparecer aqui» once the account has loaded and has no entries */
+function obEmpty(){const p=obPrac();
+  const step=(ic,k,act)=>'<li><span class="ob-ic">'+obIc(ic)+'</span><div><b>'+esc(t(k+'T'))+'</b><span>'+esc(t(k+'B'))+'</span>'+act+'</div></li>';
+  return '<div class="empty ob"><h2>'+esc(t('obT'))+'</h2><p>'+esc(t('obB'))+'</p><ol class="ob-st">'
+    +step('pen','ob1','<button type="button" class="link" data-ob="write">'+esc(t('ob1A'))+'</button>')
+    +step('watch','ob2','<button type="button" class="link" data-ob="imp">'+esc(t('ob2A'))+'</button>')
+    +(p==='hunt'?'':step('free','ob3','<button type="button" class="link" data-ob="free">'+esc(t('ob3A'))+'</button>'))
+    +'</ol><p class="ob-demo"><a class="link" href="?demo">'+esc(t('obDemo'))+'</a></p></div>'}
+/* open a new entry and the file picker in one tap (same as the import button inside the form) */
+function obImport(){try{openForm({type:'dive'})}catch(_){return}const f=$('eImportF');if(f)f.click()}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-ob]');if(!b)return;
+  if(b.dataset.ob==='imp'){ev.preventDefault();obImport()}
+  else if(b.dataset.ob==='write'){ev.preventDefault();try{openForm({type:'dive'})}catch(_){}}
+  else if(b.dataset.ob==='free'){ev.preventDefault();if(typeof window.__apSetMode==='function'){window.__apSetMode('apnea');scrollTo(0,0)}else location.href='/free/'}});
+/* «Os meus gráficos» with no watch data yet */
+function gEmptyHtml(){return '<div class="g-empty"><span class="ob-ic">'+obIc('watch')+'</span><b>'+esc(t('gNoT'))+'</b><p>'+esc(t('gNoB'))+'</p><button type="button" class="btn-s" data-ob="imp">'+esc(t('gNoA'))+'</button></div>'}
+function gHasHr(L){if(!L)return false;if((L.h||[]).some(v=>v!=null))return true;return (L.dv||[]).some(x=>x&&(x.hn!=null||x.hx!=null||x.hm!=null))}
 
 const inDef=(md,d)=>d.from<=d.to?(md>=d.from&&md<=d.to):(md>=d.from||md<=d.to);
 const isSpecies=lat=>/^[A-Z][a-z]+ [a-z]+$/.test(lat||'')&&!/ spp$/.test(lat);
@@ -9805,6 +9848,9 @@ html #demoBar .dm-go::after{content:'\203A';font-size:22px;line-height:1;margin-
 html.bn-sub #demoBar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between}
 html.bn-sub #demoBar .dm-x{display:none}
 html.bn-sub #demoBar .dm-tx{padding:9px 12px;flex:1 1 auto;min-width:0}
-html.bn-sub #demoBar .dm-go{width:auto;flex:0 0 auto;border-top:0;padding:9px 12px;font-size:14px}html.bn-sub #demoBar .dm-go::after{margin-left:6px}}html.bn-sub #demoBar .dm-t{font-size:0}html.bn-sub #demoBar .dm-t::after{content:attr(data-s);font-size:13px}html.is-demo #backupBtn,html.is-demo #restoreBtn,html.is-demo #exportCsv{display:none!important}#bsBody #phD{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}#bsBody #phD *:focus{outline:0}#bsBody #phD .ph-hd,#bsBody #phClose{display:none}.zbadge{display:inline-flex;align-items:center;gap:5px}.zbadge .zb-ic{flex:0 0 auto}.pw-eye{flex:0 0 auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);padding:0;cursor:pointer}.pw-eye .ec{display:none}.pw-eye[aria-pressed=true] .eo{display:none}.pw-eye[aria-pressed=true] .ec{display:block}.pw-eye[aria-pressed=true]{color:var(--accent)}.dlmf .zleg{pointer-events:auto!important;cursor:pointer;-webkit-tap-highlight-color:transparent}.dlmf-i .zdisc{margin-top:6px}.dlmf-i .zdisc summary{cursor:pointer;font-size:13px;opacity:.75;list-style:none;display:inline-flex;align-items:center;gap:6px}.dlmf-i .zdisc summary::-webkit-details-marker{display:none}.dlmf-i .zdisc summary::before{content:'+';font-weight:700;width:12px}.dlmf-i .zdisc[open] summary::before{content:'−'}.dlmf-i .zdisc[open] summary{margin-bottom:4px}.dlmf-pick .dlmf-top>.dlmf-q{display:flex!important;height:44px!important;padding:0 3px 0 16px!important;border-radius:22px!important;place-items:initial;align-items:center!important}.dlmf-pick .dlmf-q input{height:44px!important;line-height:44px}.dlmf-q input::-webkit-search-cancel-button,.dlmf-q input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}.dlmf-pick .dlmf-bar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}.dlmf-q .sxw{display:flex!important;align-items:center;min-width:0;height:44px;position:relative}.dlmf-q .sxw input{flex:1;min-width:0}.dlmf-q .sxw .sxb{all:unset;position:static!important;flex:none;width:30px;height:30px;display:grid;place-items:center;color:rgba(255,255,255,.75);cursor:pointer;font-size:14px;border-radius:50%;transform:none!important;margin:0!important}.dlmf-q .sxw .sxb[hidden]{display:none}.dlmf-q .sxw input:placeholder-shown+.sxb{display:none}.dlmf-bb2{display:flex;gap:8px;flex-wrap:wrap}.dlmf-bb2 .dlmf-ext{flex:1 1 auto;text-align:center;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.25);background:transparent}.dlmf-bb2 [data-s]{flex:1 1 100%}.sxw>.sxb{background:none!important;border-radius:0!important;line-height:1!important;place-items:center;color:var(--muted)}.sxw.has>.sxb{display:grid!important}.sxw>.sxb:hover{color:var(--fg)}.sxw input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}</style>
+html.bn-sub #demoBar .dm-go{width:auto;flex:0 0 auto;border-top:0;padding:9px 12px;font-size:14px}html.bn-sub #demoBar .dm-go::after{margin-left:6px}}html.bn-sub #demoBar .dm-t{font-size:0}html.bn-sub #demoBar .dm-t::after{content:attr(data-s);font-size:13px}html.is-demo #backupBtn,html.is-demo #restoreBtn,html.is-demo #exportCsv{display:none!important}#bsBody #phD{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}#bsBody #phD *:focus{outline:0}#bsBody #phD .ph-hd,#bsBody #phClose{display:none}.zbadge{display:inline-flex;align-items:center;gap:5px}.zbadge .zb-ic{flex:0 0 auto}.pw-eye{flex:0 0 auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--muted);padding:0;cursor:pointer}.pw-eye .ec{display:none}.pw-eye[aria-pressed=true] .eo{display:none}.pw-eye[aria-pressed=true] .ec{display:block}.pw-eye[aria-pressed=true]{color:var(--accent)}.dlmf .zleg{pointer-events:auto!important;cursor:pointer;-webkit-tap-highlight-color:transparent}.dlmf-i .zdisc{margin-top:6px}.dlmf-i .zdisc summary{cursor:pointer;font-size:13px;opacity:.75;list-style:none;display:inline-flex;align-items:center;gap:6px}.dlmf-i .zdisc summary::-webkit-details-marker{display:none}.dlmf-i .zdisc summary::before{content:'+';font-weight:700;width:12px}.dlmf-i .zdisc[open] summary::before{content:'−'}.dlmf-i .zdisc[open] summary{margin-bottom:4px}.dlmf-pick .dlmf-top>.dlmf-q{display:flex!important;height:44px!important;padding:0 3px 0 16px!important;border-radius:22px!important;place-items:initial;align-items:center!important}.dlmf-pick .dlmf-q input{height:44px!important;line-height:44px}.dlmf-q input::-webkit-search-cancel-button,.dlmf-q input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}.dlmf-pick .dlmf-bar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}.dlmf-q .sxw{display:flex!important;align-items:center;min-width:0;height:44px;position:relative}.dlmf-q .sxw input{flex:1;min-width:0}.dlmf-q .sxw .sxb{all:unset;position:static!important;flex:none;width:30px;height:30px;display:grid;place-items:center;color:rgba(255,255,255,.75);cursor:pointer;font-size:14px;border-radius:50%;transform:none!important;margin:0!important}.dlmf-q .sxw .sxb[hidden]{display:none}.dlmf-q .sxw input:placeholder-shown+.sxb{display:none}.dlmf-bb2{display:flex;gap:8px;flex-wrap:wrap}.dlmf-bb2 .dlmf-ext{flex:1 1 auto;text-align:center;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.25);background:transparent}.dlmf-bb2 [data-s]{flex:1 1 100%}.sxw>.sxb{background:none!important;border-radius:0!important;line-height:1!important;place-items:center;color:var(--muted)}.sxw.has>.sxb{display:grid!important}.sxw>.sxb:hover{color:var(--fg)}.sxw input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}.ob{max-width:62ch}.ob-st{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}.ob-st li{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}.ob-st li>div{display:grid;gap:2px;min-width:0}.ob-st b{font-weight:600}.ob-st span{color:var(--muted)}.ob-st .link{justify-self:start;padding:4px 0;font-weight:600}
+.ob-ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sea) 14%,transparent);color:var(--sea)}.ob-demo{margin-top:6px!important}
+.g-empty{display:grid;justify-items:center;text-align:center;gap:6px;padding:18px 8px 8px}.g-empty p{margin:0;color:var(--muted);max-width:46ch}.g-empty b{font-weight:600}.g-empty .btn-s{margin-top:6px;border:1px solid var(--sea);color:var(--sea);background:none;border-radius:999px;padding:8px 18px;font:600 14px var(--body);cursor:pointer}.g-nohr{margin-top:8px}
+</style>
 </body>
 </html>
