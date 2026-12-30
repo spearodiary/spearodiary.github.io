@@ -3294,7 +3294,7 @@ $('authForm').addEventListener('submit',async ev=>{
   ev.preventDefault();const email=$('aEmail').value.trim(),password=$('aPass').value,err=$('aErr');
   err.hidden=true;$('aGo').disabled=true;
   try{
-    const r=authMode==='in'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});
+    const r=authMode==='in'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password,options:{data:{lang:['pt','en','es'].includes(lang)?lang:'pt'}}});
     if(r.error){const m=String(r.error.message||'');err.textContent=t(/invalid login/i.test(m)?'authBad':/already/i.test(m)?'authExists':'authFail');err.hidden=false}
     else if(authMode==='up'&&!r.data.session){err.textContent=t('authConfirm');err.hidden=false}
   }catch(e){err.textContent=t('authFail');err.hidden=false}
@@ -8644,7 +8644,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1798635337';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1798635482';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
@@ -9868,5 +9868,6 @@ html.bn-sub #demoBar .dm-go{width:auto;flex:0 0 auto;border-top:0;padding:9px 12
 .g-empty{display:grid;justify-items:center;text-align:center;gap:6px;padding:18px 8px 8px}.g-empty p{margin:0;color:var(--muted);max-width:46ch}.g-empty b{font-weight:600}.g-empty .btn-s{margin-top:6px;border:1px solid var(--sea);color:var(--sea);background:none;border-radius:999px;padding:8px 18px;font:600 14px var(--body);cursor:pointer}.g-nohr{margin-top:8px}
 .pw-w{position:relative;display:block;width:100%}.pw-w>input{width:100%;box-sizing:border-box;padding-right:44px!important}.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--muted);cursor:pointer;border-radius:8px}.pw-eye:hover{color:var(--fg)}
 </style>
+<script>setInterval(async()=>{try{if(!sb||!['pt','en','es'].includes(lang))return;const r=await sb.auth.getSession(),u=r&&r.data&&r.data.session&&r.data.session.user;if(u&&(u.user_metadata||{}).lang!==lang)await sb.auth.updateUser({data:{lang}})}catch(e){}},20000)</script>
 </body>
 </html>
