@@ -7,7 +7,7 @@ DST=${1:-/home/claude/spearodiary.app}
 cd "$DST"
 git pull -q --rebase 2>/dev/null || true
 find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-for f in index.html free privacy termos app icons data manifest.webmanifest sw.js robots.txt sitemap.xml LICENSE googledfb16afa424bf9bc.html tamanhos-minimos-2026-02-26.pdf; do cp -R "$SRC/$f" .; done
+for f in index.html free privacy termos app especies es icons data manifest.webmanifest sw.js robots.txt sitemap.xml LICENSE googledfb16afa424bf9bc.html tamanhos-minimos-2026-02-26.pdf; do cp -R "$SRC/$f" .; done
 echo spearodiary.app > CNAME
 touch .nojekyll
 git add -A
