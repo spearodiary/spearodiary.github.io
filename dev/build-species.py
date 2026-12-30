@@ -83,7 +83,7 @@ def head(lang, title, desc, path, alt):
     alts = ''.join('<link rel="alternate" hreflang="%s" href="%s%s">' % (l, BASE, p) for l, p in alt.items())
     return ('<!doctype html><html lang="%s"><head><meta charset="utf-8">%s<meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>%s · Spearo Diary</title><meta name="description" content="%s"><link rel="canonical" href="%s%s">%s'
-            '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="%s/icons/og.png">'
+            '<meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:image" content="%s/icons/og.png?v=2">'
             '<meta property="og:url" content="%s%s"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image">'
             '<link rel="icon" href="/icons/icon-192.png"><style>%s</style></head><body><main>'
             % (t['lang'], REDIRECT, html.escape(title), html.escape(desc), BASE, path, alts, html.escape(title), html.escape(desc), BASE, BASE, path, CSS))
