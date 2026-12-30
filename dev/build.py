@@ -23,7 +23,7 @@ assert s.count(cfg_empty) == 1, 'config placeholder not found'
 assert s.count("const B='__BUILD__'") == 1, 'build placeholder not found'
 s = s.replace(cfg_empty, f"  supabaseUrl:'{SUPABASE_URL}',\n  supabaseAnonKey:'{SUPABASE_PUBLISHABLE_KEY}'")
 s = s.replace("const B='__BUILD__'", f"const B='{int(time.time())}'")
-BASE = 'https://spearodiary.github.io'
+BASE = 'https://spearodiary.app'
 def og(title, desc, img, url):
     return ('<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
             '<meta property="og:image" content="%s"><meta property="og:url" content="%s"><meta property="og:type" content="website">'
