@@ -1,0 +1,58 @@
+{
+ "format": 1,
+ "about": "Translations of the demo notes (pt -> en, es). The site's demo uses them; apps can use the same file.",
+ "notes": {
+  "Ondulação grande, entrada pela piscina do lado esquerdo.": {
+   "en": "Big swell, got in through the rock pool on the left.",
+   "es": "Mar de fondo grande, entrada por la piscina del lado izquierdo."
+  },
+  "Água limpa, muito peixe nas fendas.": {
+   "en": "Clear water, lots of fish in the cracks.",
+   "es": "Agua limpia, mucho pez en las grietas."
+  },
+  "Robalo na espuma junto às pedras ao nascer do sol.": {
+   "en": "Sea bass in the white water by the rocks at sunrise.",
+   "es": "Lubina en la espuma junto a las piedras al amanecer."
+  },
+  "Relaxado, boas sensações no segundo STA.": {
+   "en": "Relaxed, felt good in the second STA.",
+   "es": "Relajado, buenas sensaciones en la segunda STA."
+  },
+  "Monofin a funcionar bem nos 125.": {
+   "en": "Monofin working well at 125.",
+   "es": "Monoaleta funcionando bien en los 125."
+  },
+  "Prova do clube.": {
+   "en": "Club competition.",
+   "es": "Prueba del club."
+  },
+  "Mar calmo, boa visibilidade.": {
+   "en": "Calm sea, good visibility.",
+   "es": "Mar en calma, buena visibilidad."
+  },
+  "Visibilidade péssima depois da chuva.": {
+   "en": "Terrible visibility after the rain.",
+   "es": "Visibilidad pésima después de la lluvia."
+  },
+  "Sargo grande numa toca a 10 m, espera longa.": {
+   "en": "Big white seabream in a hole at 10 m, long wait.",
+   "es": "Sargo grande en una cueva a 10 m, espera larga."
+  },
+  "Polvos fora das tocas com a maré a vazar.": {
+   "en": "Octopus out of their dens on the ebbing tide.",
+   "es": "Pulpos fuera de las cuevas con la marea bajando."
+  },
+  "Dois robalos na espuma ao amanhecer.": {
+   "en": "Two sea bass in the white water at dawn.",
+   "es": "Dos lubinas en la espuma al amanecer."
+  },
+  "Tabela CO2 em seco, deitado.": {
+   "en": "Dry CO2 table, lying down.",
+   "es": "Tabla CO2 en seco, tumbado."
+  },
+  "Técnica de braçada em DNF.": {
+   "en": "Stroke technique in DNF.",
+   "es": "Técnica de brazada en DNF."
+  }
+ }
+}
