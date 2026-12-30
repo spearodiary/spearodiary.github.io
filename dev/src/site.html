@@ -5674,9 +5674,9 @@ const CK_TX=(()=>{const m={};const flat=a=>a.flatMap(x=>Array.isArray(x)?[x[0],.
   return m})();
 function ckTx(s){const r=CK_TX[s];return r&&r[lang]||s}
 /* tagline under the title */
-Object.assign(T.en,{tagline:'Your GPS spots stay yours. 100% private, your coordinates never leak.'});
-Object.assign(T.pt,{tagline:'Os seus pontos GPS são só seus. Privacidade a 100%, sem fuga de coordenadas.'});
-Object.assign(T.es,{tagline:'Tus puntos GPS son solo tuyos. Privacidad al 100 %, sin filtrar coordenadas.'});
+Object.assign(T.en,{tagline:'Your spots are yours only: nobody else sees them, and you can keep a spot on this device only.'});
+Object.assign(T.pt,{tagline:'Os seus pontos são só seus: ninguém mais os vê, e pode guardar um ponto só neste aparelho.'});
+Object.assign(T.es,{tagline:'Tus puntos son solo tuyos: nadie más los ve, y puedes guardar un punto solo en este dispositivo.'});
 /* the tagline stays on one line: the font shrinks to fit narrow screens */
 function tagFit(){const el=document.getElementById('tagline'),h1=document.querySelector('header h1');if(!el)return;const tx=t('tagline'),mob=matchMedia('(max-width:560px)').matches;
   /* phone: three lines (first sentence, then the second split at its comma), the block exactly as wide as "Spearo Diary" */
