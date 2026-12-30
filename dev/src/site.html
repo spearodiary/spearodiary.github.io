@@ -3016,7 +3016,7 @@ const isUrl=s=>/^https?:\/\//i.test(String(s||'').trim());
 function mapsUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q)}
 function mapsHref(e,c){if(c)return mapsUrl(c.lat.toFixed(5)+','+c.lon.toFixed(5));if(isUrl(e.gps))return e.gps.trim();return e.spot?mapsUrl(e.spot):''}
 function spotCoords(){const m=new Map();entries.forEach(e=>{const c=parseCoords(e.gps);if(c&&e.spot&&!m.has(norm(e.spot)))m.set(norm(e.spot),{c,name:e.spot.trim()})});return m}
-function coordsOf(e,m){return parseCoords(e.gps)||(e.spot&&m.get(norm(e.spot))?m.get(norm(e.spot)).c:null)}
+function coordsOf(e,m){if(e&&e.gpsLoc&&!parseCoords(e.gps))return null;return parseCoords(e.gps)||(e.spot&&m.get(norm(e.spot))?m.get(norm(e.spot)).c:null)}
 
 /* Quick line → structured entry (English and Portuguese words both work) */
 function parseQuick(text,knownSpots,knownFish){
