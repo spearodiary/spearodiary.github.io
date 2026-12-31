@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
       if (!loc) break;
       cur = new URL(loc, cur).toString();
       chain.push(cur);
-      if (!/goo\.gl/.test(cur)) break; // reached google.com/maps (or the consent page that carries it)
+      if (new URL(cur).hostname !== 'maps.app.goo.gl' && new URL(cur).hostname !== 'goo.gl') break; // left the short-link host: reached google.com/maps (or the consent page) — never fetch other hosts
     }
   } catch (e) {
     return Response.json({ error: String(e) }, { status: 502, headers: cors });
