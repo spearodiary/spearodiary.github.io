@@ -23,6 +23,35 @@ assert s.count(cfg_empty) == 1, 'config placeholder not found'
 assert s.count("const B='__BUILD__'") == 1, 'build placeholder not found'
 s = s.replace(cfg_empty, f"  supabaseUrl:'{SUPABASE_URL}',\n  supabaseAnonKey:'{SUPABASE_PUBLISHABLE_KEY}'")
 s = s.replace("const B='__BUILD__'", f"const B='{int(time.time())}'")
+# Zone polygons (~600 KB) live in their own file: cached once for both / and /free/, and not downloaded again
+# when only the app code changes. Loaded as a plain blocking script right before the app, so nothing else changes.
+import hashlib, json as _json
+def _arr(src, name):
+    i = src.index('const %s=[' % name) + len('const %s=' % name); d = 0; q = None; k = i
+    while True:
+        c = src[k]
+        if q:
+            if c == '\\': k += 2; continue
+            if c == q: q = None
+        elif c in '"\'': q = c
+        elif c == '[': d += 1
+        elif c == ']':
+            d -= 1
+            if d == 0: return i, k + 1
+        k += 1
+zs = {}
+for nm, var in (('ZONES', '__ZN'), ('ZONES_ES', '__ZNES')):
+    a, b = _arr(s, nm); zs[var] = s[a:b]
+    _json.loads(zs[var])                                   # must be plain JSON
+    s = s[:a] + 'window.%s' % var + s[b:]
+zjs = 'window.__ZN=%s;\nwindow.__ZNES=%s;\n' % (zs['__ZN'], zs['__ZNES'])
+zname = 'z-%s.js' % hashlib.sha256(zjs.encode()).hexdigest()[:10]
+for old in (ROOT / 'data').glob('z-*.js'):
+    if old.name != zname: old.unlink()
+(ROOT / 'data' / zname).write_text(zjs, encoding='utf-8')
+_zi = s.index('const ZONES=window.__ZN'); _st = s.rindex('<script', 0, _zi)
+ZTAG = '<script src="%sdata/' + zname + '"></script>'
+s = s[:_st] + '@@ZTAG@@' + s[_st:]
 BASE = 'https://spearodiary.app'
 def og(title, desc, img, url):
     return ('<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
@@ -33,13 +62,13 @@ D1 = 'Diário gratuito de pesca submarina: Capturas, Locais com GPS, Marés, Pre
 D2 = 'Diário gratuito de apneia e mergulho livre: Treinos de STA, DYN, DNF e Profundidade, Provas, Tabelas CO2 e O2, Recordes e Gráficos, com Apple Watch e Garmin.'
 def head(title, desc, img, url):
     return '<title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">' % (title, desc, BASE + url) + og(title, desc, img, url)
-main = s.replace('<title>Spearo Diary</title>', head('Spearo Diary — diário de pesca submarina', D1, '/icons/og.png?v=2', '/'))
+main = s.replace('@@ZTAG@@', ZTAG % '').replace('<title>Spearo Diary</title>', head('Spearo Diary — diário de pesca submarina', D1, '/icons/og.png?v=2', '/'))
 OUT.write_text(main, encoding='utf-8')
 print('wrote', OUT)
 
 # /free/: the same app, opened in FREE (apnea) mode, with its own title and icon so shared links preview as Spearo FREE
 assert s.count('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">') == 1
-free = s.replace('<title>Spearo Diary</title>', head('Spearo FREE — diário de apneia e mergulho livre', D2, '/icons/og-free.png?v=2', '/free/'))
+free = s.replace('@@ZTAG@@', ZTAG % '../').replace('<title>Spearo Diary</title>', head('Spearo FREE — diário de apneia e mergulho livre', D2, '/icons/og-free.png?v=2', '/free/'))
 free = free.replace('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">', '<link rel="apple-touch-icon" href="/icons/sf-touch-180.png">')
 assert free.count('<link rel="manifest" href="/manifest.webmanifest">') == 1
 free = free.replace('<link rel="manifest" href="/manifest.webmanifest">', '<link rel="manifest" href="/free/sf.webmanifest">')
