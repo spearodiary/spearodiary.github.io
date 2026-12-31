@@ -9015,7 +9015,7 @@ async function scGeo(name){const k='sn-geo-'+norm(name);try{const v=JSON.parse(l
 async function scNearby(e){let c=scCoords(e);if(!c&&e.spot)c=await scGeo(e.spot);const reg=c?shRegion(c):null;
   if(!c){scNear=[];scNearSel=null;return}
   const key='sn-near-'+c.lat.toFixed(3)+','+c.lon.toFixed(3);let list=null;try{list=JSON.parse(localStorage.getItem(key)||'null')}catch(_){}
-  if(!list){try{const q='[out:json][timeout:12];(nwr["natural"="beach"]["name"](around:5000,'+c.lat+','+c.lon+');node["place"~"^(city|town|village|hamlet|suburb|neighbourhood|locality)$"]["name"](around:9000,'+c.lat+','+c.lon+'););out center tags 80;';
+  if(!list){try{const rl=c.lat.toFixed(2),ro=c.lon.toFixed(2);const q='[out:json][timeout:12];(nwr["natural"="beach"]["name"](around:5700,'+rl+','+ro+');node["place"~"^(city|town|village|hamlet|suburb|neighbourhood|locality)$"]["name"](around:9700,'+rl+','+ro+'););out center tags 80;';
       const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),12000);
       const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(tm);
       const js=await r.json();const k=Math.cos(c.lat*Math.PI/180),seen=new Set();
@@ -9023,7 +9023,7 @@ async function scNearby(e){let c=scCoords(e);if(!c&&e.spot)c=await scGeo(e.spot)
           return la==null||!n?null:{n,b:el.tags.natural==='beach',d:Math.hypot((la-c.lat)*111,(lo-c.lon)*111*k)}}).filter(Boolean)
         .sort((a,b)=>a.d-b.d).filter(x=>{const kk=norm(x.n);if(seen.has(kk))return false;seen.add(kk);return true}).slice(0,7);
       if(list.length)try{localStorage.setItem(key,JSON.stringify(list))}catch(_){}}catch(err){list=[]}
-    if(!list.length){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language='+lang+'&lat='+c.lat+'&lon='+c.lon);const j=await r.json();const a=j.address||{};const n=a.village||a.town||a.suburb||a.hamlet||a.city||a.municipality;if(n)list=[{n}]}catch(_){}}}
+    if(!list.length){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language='+lang+'&lat='+c.lat.toFixed(2)+'&lon='+c.lon.toFixed(2));const j=await r.json();const a=j.address||{};const n=a.village||a.town||a.suburb||a.hamlet||a.city||a.municipality;if(n)list=[{n}]}catch(_){}}}
   scNear=list.slice();if(reg&&!scNear.some(x=>norm(x.n)===norm(reg)))scNear.push({n:reg,r:true});
   let pick=null;try{pick=JSON.parse(localStorage.getItem('sn-sc-pick')||'{}')[e.id]}catch(_){}
   scNearSel=(pick&&scNear.some(x=>x.n===pick))?pick:(scNear[0]&&scNear[0].n)||null}
