@@ -183,11 +183,12 @@ async function unlink(req: Request) {
 function garminURL(u: unknown) {
   try { const x = new URL(String(u)); return x.protocol === 'https:' && /(^|\.)garmin\.com$/i.test(x.hostname); } catch { return false; }
 }
-// Optional shared key for the webhooks: set secret GARMIN_HOOK_KEY and add ?k=<key> to the push and
-// deregistration URLs in the Garmin developer portal. Without the secret the check is skipped.
-function hookOK(url: URL) {
+// Optional shared key for the webhooks: set secret GARMIN_HOOK_KEY and put the key in the push and
+// deregistration URLs in the Garmin developer portal as the last path part — /garmin/push/<key>,
+// /garmin/deregister/<key> (the portal drops query strings; ?k=<key> also works). No secret = no check.
+function hookOK(url: URL, pathKey: string) {
   const k = Deno.env.get('GARMIN_HOOK_KEY');
-  return !k || url.searchParams.get('k') === k;
+  return !k || url.searchParams.get('k') === k || pathKey === k;
 }
 
 // Body: { activityFiles: [{ userId, summaryId, fileType, callbackURL, activityType, deviceName, startTimeInSeconds, activityId, activityName, manual }] }
@@ -236,12 +237,14 @@ async function deregister(req: Request) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const url = new URL(req.url);
-  const route = url.pathname.replace(/\/+$/, '').split('/').pop();
+  const seg = url.pathname.replace(/\/+$/, '').split('/');
+  let route = seg.pop(), pathKey = '';
+  if (!['start', 'callback', 'unlink', 'push', 'deregister'].includes(route || '')) { pathKey = route || ''; route = seg.pop(); }
   try {
     if (route === 'start' && req.method === 'POST') return await start(req);
     if (route === 'callback') return await callback(url);
     if (route === 'unlink' && req.method === 'POST') return await unlink(req);
-    if ((route === 'push' || route === 'deregister') && req.method === 'POST' && !hookOK(url)) return json({ error: 'forbidden' }, 403);
+    if ((route === 'push' || route === 'deregister') && req.method === 'POST' && !hookOK(url, pathKey)) return json({ error: 'forbidden' }, 403);
     if (route === 'push' && req.method === 'POST') return await push(req);
     if (route === 'deregister' && req.method === 'POST') return await deregister(req);
     return json({ error: 'not found' }, 404);
