@@ -7308,7 +7308,7 @@ function hrChart(L,big,S){const C=hrCurve(S);const{P,time}=C?{P:C.P,time:true}:h
   let g='',yl='';for(let y=lo;y<=hi;y+=st){g+='<line x1="0" x2="'+W+'" y1="'+Y(y)+'" y2="'+Y(y)+'" class="hrc-g"/>';if(big||(hi-lo)/st<=3||(y-lo)%(st*2)===0)yl+='<em style="top:'+((hi-y)/(hi-lo)*100).toFixed(2)+'%">'+y+'</em>'}
   let xt=[];if(time){const m=(x1-x0)/60,sm=[1,2,5,10,15,20,30,60].find(k=>m/k<=(big?7:5))||60;for(let k=0;k*sm*60<=x1-x0+1;k++)xt.push([x0+k*sm*60,k*sm+(k?'':'')+' min'])}else{const n=L.length,k=Math.max(1,Math.ceil(n/(big?8:5)));for(let i=0;i<n;i+=k)xt.push([i,String(i+1)])}
   xt=xt.filter(q=>q[0]<=x1);xt.forEach((q,i)=>{if(i)g+='<line x1="'+X(q[0])+'" x2="'+X(q[0])+'" y1="0" y2="'+H+'" class="hrc-v"/>'});
-  const xl=xt.map(q=>'<em style="left:'+((q[0]-x0)/(x1-x0||1)*100).toFixed(2)+'%">'+(time?q[1].replace(' min',big?' min':''):q[1])+'</em>').join('');
+  const xl=xt.map((q,i)=>'<em style="left:'+((q[0]-x0)/(x1-x0||1)*100).toFixed(2)+'%">'+(time?(i===xt.length-1?q[1]:q[1].replace(' min','')):q[1])+'</em>').join('');
   const tip=big?' data-tip="'+esc(JSON.stringify(P.map(p=>[+((p[0]-x0)/(x1-x0||1)).toFixed(4),+((hi-p[1])/(hi-lo)).toFixed(4),C?fmtT(p[0]-x0)+' min · '+p[1]+' bpm':t('crHold').charAt(0)+t('crHold').slice(1).toLowerCase()+' '+(p[2]+1)+' · '+t(['apTipS','apTipM','apTipP'][p[3]])+' '+p[1]+' bpm'])))+'"':'';
   return '<div class="hrc'+(big?' hrc-b':'')+'"><div class="hrc-p"'+tip+'>'+(big?'<i class="hrc-cur" hidden></i><i class="hrc-dot" hidden></i><b class="hrc-tip" hidden></b>':'')+'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--hr)" stop-opacity=".26"/><stop offset=".7" stop-color="var(--hr)" stop-opacity=".05"/><stop offset="1" stop-color="var(--hr)" stop-opacity="0"/></linearGradient></defs>'+g+bk+'<path d="'+area+'" fill="url(#'+id+')"/><path d="'+line+'" class="hrc-l"/></svg>'+(bkl?'<div class="hrc-bks">'+bkl+'</div>':'')+'<div class="hrc-y">'+yl+'</div></div><div class="hrc-x">'+xl+'</div>'+(big?'<div class="hrc-xt">'+esc(time?t('apHrMin'):t('apGrAtt'))+'</div>':'')+'</div>'}
 function apHrMini(s){const L=apHrList(s),C=hrCurve(s);if(L.length<2&&!C)return'';const v=C?C.P.map(p=>p[1]):L.flatMap(x=>[x.h0,x.hm,x.hp]).filter(x=>x!=null);
@@ -7478,7 +7478,7 @@ function grHtml(){const S=grSess();if(!S.length){const T=grTb();return T?'<div c
     const Rr=A.map((x,i)=>({v:x.r||0,lab:String(i+1),txt:x.r!=null?fmtTD(x.r):''}));if(Rr.some(x=>x.v))h+=grFig(name+' · '+t('apGrRest'),grBars(Rr))});
   h+='</div>';
   if(S.length>1){const L=S.slice(-14);h+='<h3 class="apg-h">'+esc(t('apGrAcross'))+'</h3><div class="dlg">';
-    KEYS().forEach(k=>{const P=S.map(e=>{let m=null;blocksOf(e).forEach(b=>{if(tbX(e,b)||dk(b)!==k)return;const v=bestAtt(b.att);if(v!=null&&(m==null||v>m))m=v});return m==null?null:{d:e.date,v:m,me:e.id===s.id}}).filter(Boolean).slice(-20);if(P.length>1)h+=grFig(dOf(k)[1]+' · '+t('apTplProg'),grLine(P,k),P.length>8)});
+    KEYS().forEach(k=>{let P=S.map(e=>{let m=null;blocksOf(e).forEach(b=>{if(tbX(e,b)||dk(b)!==k)return;const v=bestAtt(b.att);if(v!=null&&(m==null||v>m))m=v});return m==null?null:{d:e.date,v:m,me:e.id===s.id}}).filter(Boolean);{let _b=-Infinity;P.forEach(p=>{if(p.v>_b)_b=p.v;p.v=_b})}P=P.slice(-20);if(P.length>1)h+=grFig(dOf(k)[1]+' · '+t('apTplProg'),grLine(P,k),P.length>8)});
     h+=grFig(t('apGrVol'),grBars(L.map(x=>({v:grTot(x),lab:ddmm(x.date),txt:grTot(x)?fmtTD(grTot(x)):'',hi:x.id===s.id}))));
     const D=L.map(x=>({v:grDrop(x)||0,lab:ddmm(x.date),txt:grDrop(x)!=null?'−'+grDrop(x)+'%':'',hi:x.id===s.id}));if(D.some(x=>x.v))h+=grFig(t('apGrDropT'),grBars(D));
     const F=L.map(x=>({v:feelOK(x.feel)?x.feel+1:0,lab:ddmm(x.date),txt:feelOK(x.feel)?String(x.feel):'',hi:x.id===s.id}));if(F.some(x=>x.v))h+=grFig(t('apGrFeelT'),grBars(F,{max:6}));
@@ -7660,7 +7660,7 @@ async function apShareSync(){try{if(!shMe||!sb||!shProf)return;const on=apShOn()
 /* ---------- share a session as an image: plain, Strava-like ---------- */
 let apShS=null,apShFmt='story',apShTpl='res';
 /* best per session for one discipline key, up to and including this session */
-const apProg=(s,k)=>all().filter(e=>(e.date||'')<=(s.date||'')).map(e=>{let m=null;blocksOf(e).forEach(b=>{if(tbX(e,b)||dk(b)!==k)return;const v=bestAtt(b.att);if(v!=null&&(m==null||v>m))m=v});return m==null?null:{d:e.date,v:m,me:e.id===s.id}}).filter(Boolean).sort((a,b)=>a.d.localeCompare(b.d)).slice(-12);
+const apProg=(s,k)=>all().filter(e=>(e.date||'')<=(s.date||'')).map(e=>{let m=null;blocksOf(e).forEach(b=>{if(tbX(e,b)||dk(b)!==k)return;const v=bestAtt(b.att);if(v!=null&&(m==null||v>m))m=v});return m==null?null:{d:e.date,v:m,me:e.id===s.id}}).filter(Boolean).sort((a,b)=>a.d.localeCompare(b.d)).map((p,i,A)=>({...p,v:Math.max(...A.slice(0,i+1).map(q=>q.v))})).slice(-12);
 const apProgKeys=s=>[...new Set(blocksOf(s).filter(b=>!tbX(s,b)&&bestAtt(b.att)!=null).map(dk))].filter(k=>apProg(s,k).length>1);
 const apSO=()=>{try{const o=JSON.parse(localStorage.getItem('sn-ap-shopt')||'{}');return{co:o.co===true,hr:o.hr!==false,dt:o.dt===true,pl:o.pl===true,lt:o.lt===true}}catch(_){return{co:false,hr:true,dt:false,pl:false,lt:false}}};
 const apSOset=(k,v)=>{const o=apSO();o[k]=v;try{localStorage.setItem('sn-ap-shopt',JSON.stringify(o))}catch(_){}};
@@ -8650,7 +8650,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1798732181';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1798756588';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
