@@ -8427,15 +8427,16 @@ async function pinnedPhotos(q,hi){const P=PHOTO_PIN[q];if(!P)return[];const c=ls
   const out=(P.p?P.p.map(id=>m.get(id)).filter(Boolean):[...m.values()].slice(0,6)).map(ph=>{const u=ph.medium_url||ph.url;return u?{src:u,big:ph.large_url||u.replace('/medium.','/large.'),page:'https://www.inaturalist.org/taxa/'+P.t,by:'iNaturalist',att:ph.attribution||''}:null}).filter(Boolean);
   ls2Set('pin|'+q,out);return out}
 async function thumbPhoto(lat){
-  const q=lat.replace(/ spp\.?$/,'').trim();
+  const q=lat.replace(/ spp\.?$/,'').trim();if(typeof NO_PHOTO!=='undefined'&&NO_PHOTO.has(q))return null;
   if(PHOTO_PIN[q]){const pp=await pinnedPhotos(q,false);if(pp.length)return{src:pp[0].src}}
   const x=await inatTaxon(q,isSp(q)?'species':'genus,family',false);
   if(x&&x.photo)return{src:x.photo};
   const w=await wikiPhoto(lat);if(w&&w.by==='Wikipedia'&&!mapLike(w.src))return{src:w.src};
   return null;
 }
+const NO_PHOTO=new Set(['Microchirus boscanion','Scorpaena loppei','Arnoglossus rueppelli','Gaidropsarus guttatus']);
 async function speciesPhotos(lat){
-  const q=lat.replace(/ spp\.?$/,'').trim();if(galCache.has(q))return galCache.get(q);
+  const q=lat.replace(/ spp\.?$/,'').trim();if(NO_PHOTO.has(q)){const e=[];e.genus='';return e}if(galCache.has(q))return galCache.get(q);
   if(PHOTO_PIN[q]){const pp=await pinnedPhotos(q,true);if(pp.length){galCache.set(q,pp);return pp}}
   const out=[];out.genus='';
   const add=p=>{if(p&&p.src&&out.length<6&&!mapLike(p.src)&&!out.some(x=>x.src===p.src||x.big===p.big))out.push(p)};
