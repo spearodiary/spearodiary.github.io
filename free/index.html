@@ -2056,10 +2056,10 @@ html .ap-card.ap-ofc h3{font-size:22px}
 html .ap-card.ap-ofc::before{content:"PROVA";position:absolute;top:0;left:50%;transform:translateX(-50%);padding:6px 12px 8px;background:linear-gradient(180deg,#F5CE63,#E0A93E);color:#1c1604;font:800 11px/1 var(--body,system-ui);letter-spacing:1.6px;border-radius:0 0 9px 9px;box-shadow:0 3px 10px rgba(232,184,74,.35);pointer-events:none}
 html[lang^="en"] .ap-card.ap-ofc::before{content:"COMPETITION"}html[lang^="es"] .ap-card.ap-ofc::before{content:"PRUEBA"}</style><style>.ap-shd,#setProfile details.so-fd:not(.set-data),#eNoShareL{display:none!important}</style><style>#syncNote:not([hidden]){position:static!important;left:auto;right:auto;top:auto;margin:0 0 12px!important;padding:10px 14px!important;border-radius:12px!important;background:color-mix(in srgb,var(--accent) 10%,var(--surface))!important;color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)!important;box-shadow:none!important;font-size:14px}
 #syncNoteAp{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);font-size:14px}#syncNoteAp[hidden]{display:none}
-.sync-ic{color:var(--muted)!important}.sync-ic.pend{color:#E5534B!important}
+.sync-ic{color:var(--ink)!important}.sync-ic.pend{color:#E5534B!important}
 #eDelete{border-color:color-mix(in srgb,#E5534B 70%,transparent)!important}#eDelete.del-q{border-color:#E5534B!important;outline:none!important;box-shadow:none!important}
 .ap-blkc{border:1.5px solid transparent!important;background:linear-gradient(180deg,color-mix(in srgb,#F5CE63 10%,var(--surface)) 0%,var(--surface) 35%) padding-box,linear-gradient(120deg,#FFD36A,#E86A4A,#9BD43A) border-box!important}
-@media (min-width:761px){html .ap-crb{margin-right:auto}}</style><style>html.apnea #syncNote{display:none!important}</style></head>
+@media (min-width:761px){html .ap-crb{margin-right:auto}}</style><style>html.apnea #syncNote{display:none!important}</style><style>#viewer .v-entry{align-self:stretch!important;height:auto!important;min-height:39px!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:8px!important;line-height:1!important}@media(min-width:761px){html.apnea .ap-top .ap-nb{flex:1;display:flex;align-items:stretch;gap:10px;align-self:stretch}html.apnea .ap-top .ap-nb .ap-crb{margin-right:auto;align-self:stretch}}</style></head>
 <body>
 <div class="wrap" id="authView" hidden>
   <div class="auth">
@@ -4378,7 +4378,7 @@ function vOpenIds(ids,thumbs,i){const ok=sb&&ids.every(x=>x&&String(x).includes(
 /* sharper copy for the viewer: the photo shown first, then its neighbours, then the rest, all at once (photos per entry are few).
    A copy that failed or is still pending after 6 s is tried again when its slide is shown. */
 function vLoad(k){if(!vIds)return;const ids=vIds,imgs=[...vT().querySelectorAll('img')],n=ids.length,order=[];
-  for(let d=0;d<n;d++){const j=d%2?k+(d+1)/2:k-d/2;order.push(((Math.round(j)%n)+n)%n)}
+  for(let d=0;d<Math.min(n,5);d++){const j=d%2?k+(d+1)/2:k-d/2;order.push(((Math.round(j)%n)+n)%n)}
   [...new Set([k,...order])].forEach(j=>vLoadOne(ids[j],imgs[j],j===k))}
 async function vLoadOne(id,im,cur){if(!id||!im||im.dataset.hi)return;const t0=+im.dataset.ld||0;if(t0&&!(cur&&Date.now()-t0>6000))return;im.dataset.ld=String(Date.now());
   const show=(u,key)=>new Promise(ok=>{const pre=new Image();pre.decoding='async';pre.onload=()=>{if(im.isConnected){im.src=u;im.dataset.hi='1'}ok(true)};pre.onerror=()=>{if(key)urlCache.delete(key);ok(false)};pre.src=u});
@@ -6201,7 +6201,7 @@ let phL=null;
 function phOpen(){const d=$('phD');if(!d)return;$('phBody').__r=0;phDraw();try{d.showModal()}catch(_){d.setAttribute('open','')}}
 setTimeout(()=>{const d=$('phD');if(!d)return;
   $('phClose').addEventListener('click',()=>d.close());$('phBtn').addEventListener('click',phOpen);
-  $('phBody').addEventListener('click',ev=>{const b=ev.target.closest('[data-phi]');if(!b)return;phL=phAll();vOpen(phL.map(([e,p])=>blob(p)),+b.dataset.phi);const vb=$('vEntry');if(vb)vb.hidden=false});
+  $('phBody').addEventListener('click',ev=>{const b=ev.target.closest('[data-phi]');if(!b)return;phL=phAll();vOpenIds(phL.map(([e,p])=>p),phL.map(([e,p])=>tblob(p)),+b.dataset.phi);const vb=$('vEntry');if(vb)vb.hidden=false});
   const vb=document.createElement('button');vb.type='button';vb.id='vEntry';vb.hidden=true;vb.className='v-entry';vb.textContent=t('phEntry');
   const bar=document.querySelector('#viewer .vbar');if(bar)bar.insertBefore(vb,$('vClose'));
   vb.addEventListener('click',()=>{const x=phL&&phL[vI];if(!x)return;$('viewer').close();d.close();stGo(x[0].id)});
@@ -8683,7 +8683,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1798829984';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1798831621';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
