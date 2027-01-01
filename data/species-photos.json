@@ -126,5 +126,53 @@
    388266407,
    250733051
   ]
+ },
+ "Abudefduf luridus": {
+  "taxon": 1256672,
+  "photos": null
+ },
+ "Oblada melanura": {
+  "taxon": 118662,
+  "photos": null
+ },
+ "Dagetichthys lusitanica": {
+  "taxon": 621005,
+  "photos": null
+ },
+ "Kyphosus sectator": {
+  "taxon": 131523,
+  "photos": null
+ },
+ "Stephanolepis hispidus": {
+  "taxon": 132526,
+  "photos": null
+ },
+ "Pteromylaeus bovinus": {
+  "taxon": 607460,
+  "photos": null
+ },
+ "Taeniura grabata": {
+  "taxon": 1303403,
+  "photos": null
+ },
+ "Istiophorus albicans": {
+  "taxon": 119719,
+  "photos": null
+ },
+ "Sarda sarda": {
+  "taxon": 56940,
+  "photos": null
+ },
+ "Torpedo torpedo": {
+  "taxon": 114252,
+  "photos": null
+ },
+ "Sphyraena sphyraena": {
+  "taxon": 47255,
+  "photos": null
+ },
+ "Dicentrarchus punctatus": {
+  "taxon": 118616,
+  "photos": null
  }
 }
