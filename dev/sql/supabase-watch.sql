@@ -99,6 +99,7 @@ returns boolean language plpgsql security definer set search_path = public, exte
 -- New session → new FREE note. Same p_sid again (contractions corrected on the watch, p_data.upd = true):
 -- only cn / c1 of the matching attempts (same ws) are updated; everything else edited on the site is kept.
 -- A correction for a note that was deleted on the site does not bring it back.
+-- A later pulse curve (upd with hrc) is written when the note has none or a shorter one.
 declare d watch_devices; v jsonb; cur jsonb; nb jsonb; bi int; ai int; xb int; xa int; a jsonb; ws jsonb; tgt jsonb; changed boolean := false;
 begin
   select * into d from watch_devices where token_hash = encode(digest(p_token, 'sha256'), 'hex');
@@ -137,6 +138,14 @@ begin
       end loop;
     end loop;
   end loop;
+  -- 2.01.2027: the pulse curve read back from Health ~5 s after the end ({"upd":true,"blocks":[],"hrc":…}) is kept
+  -- when the note has no curve yet or a shorter one; a curve edited/kept on the site is never shortened.
+  if jsonb_typeof(p_data->'hrc') = 'object' and jsonb_typeof(p_data->'hrc'->'d') = 'array'
+     and jsonb_array_length(p_data->'hrc'->'d') <= 20000
+     and jsonb_array_length(p_data->'hrc'->'d') > coalesce(case when jsonb_typeof(cur->'hrc'->'d') = 'array'
+                                                          then jsonb_array_length(cur->'hrc'->'d') end, 0) then
+    cur := jsonb_set(cur, '{hrc}', p_data->'hrc'); changed := true;
+  end if;
   if changed then
     update entries set data = jsonb_set(cur, '{blocks}', nb), updated_at = now() where user_id = d.user_id and id = 'w-' || p_sid;
   end if;
