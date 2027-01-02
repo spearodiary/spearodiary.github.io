@@ -6243,7 +6243,7 @@ setTimeout(()=>{const d=$('phD');if(!d)return;
   const ppl=document.createElement('h4');ppl.className='acc-lbl';ppl.setAttribute('data-i','pfPeople');ppl.textContent=t('pfPeople');
   pp.append(h,...[priv,shA,shF].filter(Boolean),ppl,...[req,fol,fing].filter(Boolean));if(act){act.classList.add('pf-act');view.after(act)}view.after(pp);
   /* parts added later by the FREE code: training sharing joins Privacidade, the watch becomes its own row */
-  let tries=0;const late=()=>{const a=body.querySelector('details.ap-shd');if(a&&a.parentNode!==pp)pp.insertBefore(a,ppl);const w=document.querySelector('#setProfD details.ap-wd');if(w)moveWatch(w);if((!a||!document.querySelector('.sg-watch'))&&++tries<20)setTimeout(late,500)};
+  let tries=0;const late=()=>{const a=body.querySelector('details.ap-shd');if(a&&a.parentNode!==pp)pp.insertBefore(a,ppl);const w=document.querySelector('#setProfD details.ap-wd');if(w)moveWatch(w);if((!a||!document.querySelector('.sg-watch'))&&++tries<200)setTimeout(late,50)};
   /* shorter hints under the switches */
   [['soDisc','pfHDisc'],['soPriv','pfHPriv'],['soPics','pfHPics']].forEach(([id,k])=>{const i=document.getElementById(id),l=i&&i.closest('label'),p=l&&l.nextElementSibling;if(p&&p.tagName==='P'){p.setAttribute('data-i',k);p.textContent=t(k)}});
   /* watch → its own row in Definições */

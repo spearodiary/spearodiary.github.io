@@ -6243,7 +6243,7 @@ setTimeout(()=>{const d=$('phD');if(!d)return;
   const ppl=document.createElement('h4');ppl.className='acc-lbl';ppl.setAttribute('data-i','pfPeople');ppl.textContent=t('pfPeople');
   pp.append(h,...[priv,shA,shF].filter(Boolean),ppl,...[req,fol,fing].filter(Boolean));if(act){act.classList.add('pf-act');view.after(act)}view.after(pp);
   /* parts added later by the FREE code: training sharing joins Privacidade, the watch becomes its own row */
-  let tries=0;const late=()=>{const a=body.querySelector('details.ap-shd');if(a&&a.parentNode!==pp)pp.insertBefore(a,ppl);const w=document.querySelector('#setProfD details.ap-wd');if(w)moveWatch(w);if((!a||!document.querySelector('.sg-watch'))&&++tries<20)setTimeout(late,500)};
+  let tries=0;const late=()=>{const a=body.querySelector('details.ap-shd');if(a&&a.parentNode!==pp)pp.insertBefore(a,ppl);const w=document.querySelector('#setProfD details.ap-wd');if(w)moveWatch(w);if((!a||!document.querySelector('.sg-watch'))&&++tries<200)setTimeout(late,50)};
   /* shorter hints under the switches */
   [['soDisc','pfHDisc'],['soPriv','pfHPriv'],['soPics','pfHPics']].forEach(([id,k])=>{const i=document.getElementById(id),l=i&&i.closest('label'),p=l&&l.nextElementSibling;if(p&&p.tagName==='P'){p.setAttribute('data-i',k);p.textContent=t(k)}});
   /* watch → its own row in Definições */
@@ -8686,7 +8686,7 @@ Object.assign(T.pt,{delAcc:'Apagar a conta',delAccWarn:'Isto apaga para sempre t
 Object.assign(T.en,{delAcc:'Delete account',delAccWarn:'This permanently deletes all your entries, photos, previous versions and the account itself. It cannot be undone. To keep a copy, use “Download backup” under Your data first.',delAccType:'To confirm, type DELETE',delAccWord:'DELETE',delAccGo:'Delete everything for good',delAccWorking:'Deleting…',delAccNoFn:'Account deletion is not installed in the database yet.',delAccDone:'The account has been deleted.'});
 
 /* GitHub Pages lets browsers cache the page for 10 minutes: look for a newer build and reload when it is safe */
-(function(){const B='1798879542';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
+(function(){const B='1798880478';if(B.indexOf('BUILD')>0||DEMO)return;let last=0;
   const busy=()=>{const q=document.getElementById('quick');if(q&&q.value.trim())return true;return !!openDlg()||(document.activeElement&&document.activeElement.matches('input,textarea,select'))};
   async function check(){if(Date.now()-last<60000)return;last=Date.now();
     try{const r=await fetch(location.pathname,{cache:'reload'});const s=await r.text();const m=s.match(/const B='(\d+)'/);
